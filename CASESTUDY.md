@@ -1,6 +1,6 @@
 # Transaction monitoring: case study
 
-**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. All four demo accounts can sign in to it, and the application has been used against it from a local copy. It is not deployed to a public address yet. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built, and the hosted database has them too. The dashboard, company pages, transaction register and alert pages are built and have been used in a browser with a local test database. They need one more migration, which is not on the hosted database yet. AI is not built yet. Decisions below marked "Planned" may change.
+**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. The application is deployed at https://monitor.femiajanaku.com, where all four demo accounts can sign in. The public site still runs an earlier version, with the import and review queue only. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built, and the hosted database has them too. The dashboard, company pages, transaction register and alert pages are built and work against the hosted database from a local copy. They are not on the public site yet. AI is not built yet. Decisions below marked "Planned" may change.
 
 ## The problem
 
@@ -161,6 +161,8 @@ Later that day the mailbox file, the CSV and the second batch were imported thro
 The balance and alert migration was then applied to the hosted project, with those emails already in it. Every company figure read back from it matched the expected results after the second batch. It raised 30 alerts for Alpha and 6 for Horizon. Each viewer saw all of their own company's figures and alerts and none of the other's, and requests without a sign-in were refused. The alert limits page opened correctly in a browser. Saving a change there has been tested only on the local test database.
 
 The new screens were checked in a browser against a local test database that runs the real migrations behind a small stand-in for the Supabase service. Importing both mailbox files, acknowledging, adding a note, resolving, reopening, filtering, exporting and changing a limit all worked. A viewer saw one company, no action buttons and an export of their own 95 transactions. The pages did not overflow at phone width.
+
+The migration for these screens was then applied to the hosted project. Portfolio totals and daily cash flow matched the sum of the expected company figures, for officers and for each viewer. Every new page opened against the hosted data, and Alpha's viewer could not open Horizon's page or export its transactions.
 
 ## Known limitations
 
