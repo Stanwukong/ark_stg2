@@ -1,0 +1,781 @@
+{
+ "note": "Test fixture only. Amounts are naira strings. Never import this into application code.",
+ "supplied_dataset": {
+  "emails": 200,
+  "outcomes": {
+   "posted": 182,
+   "non_transaction": 2,
+   "duplicate": 11,
+   "missing_or_invalid_amount": 2,
+   "unknown_sender_or_account": 2,
+   "failed": 1
+  },
+  "not_posted": {
+   "non_transaction": [
+    "<maintenance@synthetic.example>",
+    "<service-update@synthetic.example>"
+   ],
+   "duplicate": [
+    "HB008",
+    "HB044",
+    "HB057",
+    "HB067",
+    "HB081",
+    "TXN002",
+    "TXN031",
+    "TXN039",
+    "TXN062",
+    "TXN072",
+    "TXN083"
+   ],
+   "missing_or_invalid_amount": [
+    "HBINCOMPLETE",
+    "TXNINCOMPLETE"
+   ],
+   "unknown_sender_or_account": [
+    "HBUNMAPPED",
+    "TXNUNKNOWN"
+   ],
+   "failed": [
+    "TXNFAILED"
+   ]
+  },
+  "companies": {
+   "Alpha Commodities": {
+    "opening": "8000000.00",
+    "posted": 91,
+    "credits": 39,
+    "debits": 52,
+    "inflow": "74300000.00",
+    "outflow": "79645000.00",
+    "net": "-5345000.00",
+    "estimated_closing": "2655000.00",
+    "lowest": {
+     "ref": "TXN026",
+     "balance": "395000.00"
+    },
+    "below_floor_now": false,
+    "postings_below_floor": 40,
+    "postings_below_floor_refs": [
+     "TXN002",
+     "TXN016",
+     "TXN017",
+     "TXN018",
+     "TXN024",
+     "TXN026",
+     "TXN028",
+     "TXN030",
+     "TXN031",
+     "TXN032",
+     "TXN034",
+     "TXN036",
+     "TXN037",
+     "TXN038",
+     "TXN039",
+     "TXN040",
+     "TXN041",
+     "TXN042",
+     "TXN043",
+     "TXN045",
+     "TXN047",
+     "TXN048",
+     "TXN049",
+     "TXN051",
+     "TXN052",
+     "TXN054",
+     "TXN055",
+     "TXN056",
+     "TXN058",
+     "TXN060",
+     "TXN062",
+     "TXN064",
+     "TXN065",
+     "TXN067",
+     "TXN069",
+     "TXN071",
+     "TXN073",
+     "TXN075",
+     "TXN077",
+     "TXN078"
+    ],
+    "low_liquidity_episodes": [
+     {
+      "ref": "TXN002",
+      "balance": "1500000.00"
+     },
+     {
+      "ref": "TXN016",
+      "balance": "720000.00"
+     },
+     {
+      "ref": "TXN024",
+      "balance": "1845000.00"
+     },
+     {
+      "ref": "TXN026",
+      "balance": "395000.00"
+     },
+     {
+      "ref": "TXN028",
+      "balance": "475000.00"
+     },
+     {
+      "ref": "TXN030",
+      "balance": "525000.00"
+     },
+     {
+      "ref": "TXN034",
+      "balance": "705000.00"
+     },
+     {
+      "ref": "TXN036",
+      "balance": "705000.00"
+     },
+     {
+      "ref": "TXN045",
+      "balance": "1255000.00"
+     },
+     {
+      "ref": "TXN047",
+      "balance": "1275000.00"
+     },
+     {
+      "ref": "TXN051",
+      "balance": "1335000.00"
+     },
+     {
+      "ref": "TXN054",
+      "balance": "1145000.00"
+     },
+     {
+      "ref": "TXN058",
+      "balance": "1215000.00"
+     },
+     {
+      "ref": "TXN060",
+      "balance": "1225000.00"
+     },
+     {
+      "ref": "TXN062",
+      "balance": "1225000.00"
+     },
+     {
+      "ref": "TXN064",
+      "balance": "1305000.00"
+     },
+     {
+      "ref": "TXN067",
+      "balance": "1155000.00"
+     },
+     {
+      "ref": "TXN069",
+      "balance": "1195000.00"
+     },
+     {
+      "ref": "TXN071",
+      "balance": "1795000.00"
+     },
+     {
+      "ref": "TXN073",
+      "balance": "1895000.00"
+     },
+     {
+      "ref": "TXN075",
+      "balance": "1895000.00"
+     },
+     {
+      "ref": "TXN077",
+      "balance": "1905000.00"
+     }
+    ],
+    "large_outgoing": [
+     {
+      "ref": "TXN002",
+      "amount": "8500000.00"
+     },
+     {
+      "ref": "TXN010",
+      "amount": "6200000.00"
+     },
+     {
+      "ref": "TXN045",
+      "amount": "6300000.00"
+     },
+     {
+      "ref": "TXN071",
+      "amount": "6300000.00"
+     }
+    ],
+    "reported_balances": 48,
+    "last_reported": {
+     "ref": "TXN091",
+     "balance": "2655000.00"
+    },
+    "balance_mismatches": [],
+    "daily": {
+     "2026-12-21": {
+      "inflow": "2000000.00",
+      "outflow": "0.00",
+      "close": "10000000.00"
+     },
+     "2026-12-22": {
+      "inflow": "0.00",
+      "outflow": "8500000.00",
+      "close": "1500000.00"
+     },
+     "2026-12-23": {
+      "inflow": "5900000.00",
+      "outflow": "2680000.00",
+      "close": "4720000.00"
+     },
+     "2026-12-24": {
+      "inflow": "7750000.00",
+      "outflow": "8050000.00",
+      "close": "4420000.00"
+     },
+     "2026-12-25": {
+      "inflow": "2850000.00",
+      "outflow": "4625000.00",
+      "close": "2645000.00"
+     },
+     "2026-12-26": {
+      "inflow": "1600000.00",
+      "outflow": "3850000.00",
+      "close": "395000.00"
+     },
+     "2026-12-27": {
+      "inflow": "8900000.00",
+      "outflow": "8740000.00",
+      "close": "555000.00"
+     },
+     "2026-12-28": {
+      "inflow": "12800000.00",
+      "outflow": "12220000.00",
+      "close": "1135000.00"
+     },
+     "2026-12-29": {
+      "inflow": "10000000.00",
+      "outflow": "10030000.00",
+      "close": "1105000.00"
+     },
+     "2026-12-30": {
+      "inflow": "13800000.00",
+      "outflow": "13200000.00",
+      "close": "1705000.00"
+     },
+     "2026-12-31": {
+      "inflow": "8700000.00",
+      "outflow": "7750000.00",
+      "close": "2655000.00"
+     }
+    }
+   },
+   "Horizon Trading": {
+    "opening": "15000000.00",
+    "posted": 91,
+    "credits": 41,
+    "debits": 50,
+    "inflow": "164300000.00",
+    "outflow": "164420000.00",
+    "net": "-120000.00",
+    "estimated_closing": "14880000.00",
+    "lowest": {
+     "ref": "HB021",
+     "balance": "9280000.00"
+    },
+    "below_floor_now": false,
+    "postings_below_floor": 0,
+    "postings_below_floor_refs": [],
+    "low_liquidity_episodes": [],
+    "large_outgoing": [
+     {
+      "ref": "HB009",
+      "amount": "12000000.00"
+     },
+     {
+      "ref": "HB021",
+      "amount": "11000000.00"
+     },
+     {
+      "ref": "HB045",
+      "amount": "12100000.00"
+     },
+     {
+      "ref": "HB071",
+      "amount": "12100000.00"
+     }
+    ],
+    "reported_balances": 89,
+    "last_reported": {
+     "ref": "HB091",
+     "balance": "14880000.00"
+    },
+    "balance_mismatches": [],
+    "daily": {
+     "2026-12-21": {
+      "inflow": "3000000.00",
+      "outflow": "0.00",
+      "close": "18000000.00"
+     },
+     "2026-12-22": {
+      "inflow": "0.00",
+      "outflow": "1000000.00",
+      "close": "17000000.00"
+     },
+     "2026-12-23": {
+      "inflow": "8950000.00",
+      "outflow": "2570000.00",
+      "close": "23380000.00"
+     },
+     "2026-12-24": {
+      "inflow": "6200000.00",
+      "outflow": "15620000.00",
+      "close": "13960000.00"
+     },
+     "2026-12-25": {
+      "inflow": "10350000.00",
+      "outflow": "4030000.00",
+      "close": "20280000.00"
+     },
+     "2026-12-26": {
+      "inflow": "6500000.00",
+      "outflow": "13800000.00",
+      "close": "12980000.00"
+     },
+     "2026-12-27": {
+      "inflow": "23700000.00",
+      "outflow": "23900000.00",
+      "close": "12780000.00"
+     },
+     "2026-12-28": {
+      "inflow": "30900000.00",
+      "outflow": "30740000.00",
+      "close": "12940000.00"
+     },
+     "2026-12-29": {
+      "inflow": "23000000.00",
+      "outflow": "23040000.00",
+      "close": "12900000.00"
+     },
+     "2026-12-30": {
+      "inflow": "31400000.00",
+      "outflow": "31140000.00",
+      "close": "13160000.00"
+     },
+     "2026-12-31": {
+      "inflow": "20300000.00",
+      "outflow": "18580000.00",
+      "close": "14880000.00"
+     }
+    }
+   }
+  }
+ },
+ "after_extra_batch": {
+  "emails": 213,
+  "outcomes": {
+   "posted": 188,
+   "non_transaction": 3,
+   "duplicate": 12,
+   "missing_or_invalid_amount": 3,
+   "unknown_sender_or_account": 4,
+   "failed": 1,
+   "conflicting_reference": 1,
+   "invalid_date": 1
+  },
+  "not_posted": {
+   "non_transaction": [
+    "<extra-13@synthetic.example>",
+    "<maintenance@synthetic.example>",
+    "<service-update@synthetic.example>"
+   ],
+   "duplicate": [
+    "HB008",
+    "HB044",
+    "HB057",
+    "HB067",
+    "HB081",
+    "TXN001",
+    "TXN002",
+    "TXN031",
+    "TXN039",
+    "TXN062",
+    "TXN072",
+    "TXN083"
+   ],
+   "missing_or_invalid_amount": [
+    "HBINCOMPLETE",
+    "TXN097",
+    "TXNINCOMPLETE"
+   ],
+   "unknown_sender_or_account": [
+    "HB094",
+    "HBUNMAPPED",
+    "TXN096",
+    "TXNUNKNOWN"
+   ],
+   "failed": [
+    "TXNFAILED"
+   ],
+   "conflicting_reference": [
+    "TXN090"
+   ],
+   "invalid_date": [
+    "<extra-11@synthetic.example>"
+   ]
+  },
+  "companies": {
+   "Alpha Commodities": {
+    "opening": "8000000.00",
+    "posted": 95,
+    "credits": 40,
+    "debits": 55,
+    "inflow": "80300000.50",
+    "outflow": "86300000.50",
+    "net": "-6000000.00",
+    "estimated_closing": "2000000.00",
+    "lowest": {
+     "ref": "TXN026",
+     "balance": "395000.00"
+    },
+    "below_floor_now": false,
+    "postings_below_floor": 41,
+    "postings_below_floor_refs": [
+     "TXN002",
+     "TXN016",
+     "TXN017",
+     "TXN018",
+     "TXN024",
+     "TXN026",
+     "TXN028",
+     "TXN030",
+     "TXN031",
+     "TXN032",
+     "TXN034",
+     "TXN036",
+     "TXN037",
+     "TXN038",
+     "TXN039",
+     "TXN040",
+     "TXN041",
+     "TXN042",
+     "TXN043",
+     "TXN045",
+     "TXN047",
+     "TXN048",
+     "TXN049",
+     "TXN051",
+     "TXN052",
+     "TXN054",
+     "TXN055",
+     "TXN056",
+     "TXN058",
+     "TXN060",
+     "TXN062",
+     "TXN064",
+     "TXN065",
+     "TXN067",
+     "TXN069",
+     "TXN071",
+     "TXN073",
+     "TXN075",
+     "TXN077",
+     "TXN078",
+     "TXN091"
+    ],
+    "low_liquidity_episodes": [
+     {
+      "ref": "TXN002",
+      "balance": "1500000.00"
+     },
+     {
+      "ref": "TXN016",
+      "balance": "720000.00"
+     },
+     {
+      "ref": "TXN024",
+      "balance": "1845000.00"
+     },
+     {
+      "ref": "TXN026",
+      "balance": "395000.00"
+     },
+     {
+      "ref": "TXN028",
+      "balance": "475000.00"
+     },
+     {
+      "ref": "TXN030",
+      "balance": "525000.00"
+     },
+     {
+      "ref": "TXN034",
+      "balance": "705000.00"
+     },
+     {
+      "ref": "TXN036",
+      "balance": "705000.00"
+     },
+     {
+      "ref": "TXN045",
+      "balance": "1255000.00"
+     },
+     {
+      "ref": "TXN047",
+      "balance": "1275000.00"
+     },
+     {
+      "ref": "TXN051",
+      "balance": "1335000.00"
+     },
+     {
+      "ref": "TXN054",
+      "balance": "1145000.00"
+     },
+     {
+      "ref": "TXN058",
+      "balance": "1215000.00"
+     },
+     {
+      "ref": "TXN060",
+      "balance": "1225000.00"
+     },
+     {
+      "ref": "TXN062",
+      "balance": "1225000.00"
+     },
+     {
+      "ref": "TXN064",
+      "balance": "1305000.00"
+     },
+     {
+      "ref": "TXN067",
+      "balance": "1155000.00"
+     },
+     {
+      "ref": "TXN069",
+      "balance": "1195000.00"
+     },
+     {
+      "ref": "TXN071",
+      "balance": "1795000.00"
+     },
+     {
+      "ref": "TXN073",
+      "balance": "1895000.00"
+     },
+     {
+      "ref": "TXN075",
+      "balance": "1895000.00"
+     },
+     {
+      "ref": "TXN077",
+      "balance": "1905000.00"
+     },
+     {
+      "ref": "TXN091",
+      "balance": "1955000.00"
+     }
+    ],
+    "large_outgoing": [
+     {
+      "ref": "TXN002",
+      "amount": "8500000.00"
+     },
+     {
+      "ref": "TXN010",
+      "amount": "6200000.00"
+     },
+     {
+      "ref": "TXN045",
+      "amount": "6300000.00"
+     },
+     {
+      "ref": "TXN071",
+      "amount": "6300000.00"
+     }
+    ],
+    "reported_balances": 48,
+    "last_reported": {
+     "ref": "TXN091",
+     "balance": "2655000.00"
+    },
+    "balance_mismatches": [
+     {
+      "ref": "TXN091",
+      "reported": "2655000.00",
+      "estimated": "1955000.00"
+     }
+    ],
+    "daily": {
+     "2026-12-21": {
+      "inflow": "2000000.00",
+      "outflow": "0.00",
+      "close": "10000000.00"
+     },
+     "2026-12-22": {
+      "inflow": "0.00",
+      "outflow": "8500000.00",
+      "close": "1500000.00"
+     },
+     "2026-12-23": {
+      "inflow": "5900000.00",
+      "outflow": "2680000.00",
+      "close": "4720000.00"
+     },
+     "2026-12-24": {
+      "inflow": "7750000.00",
+      "outflow": "8050000.00",
+      "close": "4420000.00"
+     },
+     "2026-12-25": {
+      "inflow": "2850000.00",
+      "outflow": "4625000.00",
+      "close": "2645000.00"
+     },
+     "2026-12-26": {
+      "inflow": "1600000.00",
+      "outflow": "3850000.00",
+      "close": "395000.00"
+     },
+     "2026-12-27": {
+      "inflow": "8900000.00",
+      "outflow": "8740000.00",
+      "close": "555000.00"
+     },
+     "2026-12-28": {
+      "inflow": "12800000.00",
+      "outflow": "12220000.00",
+      "close": "1135000.00"
+     },
+     "2026-12-29": {
+      "inflow": "10000000.00",
+      "outflow": "10030000.00",
+      "close": "1105000.00"
+     },
+     "2026-12-30": {
+      "inflow": "13800000.00",
+      "outflow": "13200000.00",
+      "close": "1705000.00"
+     },
+     "2026-12-31": {
+      "inflow": "14700000.50",
+      "outflow": "14405000.50",
+      "close": "2000000.00"
+     }
+    }
+   },
+   "Horizon Trading": {
+    "opening": "15000000.00",
+    "posted": 93,
+    "credits": 42,
+    "debits": 51,
+    "inflow": "164400000.00",
+    "outflow": "174420000.01",
+    "net": "-10020000.01",
+    "estimated_closing": "4979999.99",
+    "lowest": {
+     "ref": "HB092",
+     "balance": "4879999.99"
+    },
+    "below_floor_now": true,
+    "postings_below_floor": 2,
+    "postings_below_floor_refs": [
+     "HB092",
+     "HB093"
+    ],
+    "low_liquidity_episodes": [
+     {
+      "ref": "HB092",
+      "balance": "4879999.99"
+     }
+    ],
+    "large_outgoing": [
+     {
+      "ref": "HB009",
+      "amount": "12000000.00"
+     },
+     {
+      "ref": "HB021",
+      "amount": "11000000.00"
+     },
+     {
+      "ref": "HB045",
+      "amount": "12100000.00"
+     },
+     {
+      "ref": "HB071",
+      "amount": "12100000.00"
+     },
+     {
+      "ref": "HB092",
+      "amount": "10000000.01"
+     }
+    ],
+    "reported_balances": 89,
+    "last_reported": {
+     "ref": "HB091",
+     "balance": "14880000.00"
+    },
+    "balance_mismatches": [],
+    "daily": {
+     "2026-12-21": {
+      "inflow": "3000000.00",
+      "outflow": "0.00",
+      "close": "18000000.00"
+     },
+     "2026-12-22": {
+      "inflow": "0.00",
+      "outflow": "1000000.00",
+      "close": "17000000.00"
+     },
+     "2026-12-23": {
+      "inflow": "8950000.00",
+      "outflow": "2570000.00",
+      "close": "23380000.00"
+     },
+     "2026-12-24": {
+      "inflow": "6200000.00",
+      "outflow": "15620000.00",
+      "close": "13960000.00"
+     },
+     "2026-12-25": {
+      "inflow": "10350000.00",
+      "outflow": "4030000.00",
+      "close": "20280000.00"
+     },
+     "2026-12-26": {
+      "inflow": "6500000.00",
+      "outflow": "13800000.00",
+      "close": "12980000.00"
+     },
+     "2026-12-27": {
+      "inflow": "23700000.00",
+      "outflow": "23900000.00",
+      "close": "12780000.00"
+     },
+     "2026-12-28": {
+      "inflow": "30900000.00",
+      "outflow": "30740000.00",
+      "close": "12940000.00"
+     },
+     "2026-12-29": {
+      "inflow": "23000000.00",
+      "outflow": "23040000.00",
+      "close": "12900000.00"
+     },
+     "2026-12-30": {
+      "inflow": "31400000.00",
+      "outflow": "31140000.00",
+      "close": "13160000.00"
+     },
+     "2026-12-31": {
+      "inflow": "20400000.00",
+      "outflow": "28580000.01",
+      "close": "4979999.99"
+     }
+    }
+   }
+  }
+ }
+}

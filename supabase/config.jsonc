@@ -1,0 +1,10 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "ark_stg2",
+  // `supabase config push` changes only the settings listed here. Keep this short, so that
+  // local defaults never overwrite the hosted project. Add site_url once the address is chosen.
+  "auth": {
+    // Accounts are created by an administrator.
+    "enable_signup": false
+  }
+}
