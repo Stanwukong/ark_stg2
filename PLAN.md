@@ -59,10 +59,10 @@ The other 18 emails: 11 duplicates (5 exact repeats, 3 bank resends, 3 staff for
 ## Steps
 
 ### 0. Foundation copied from stage one
-- [ ] Copy configuration, sign-in and demo login, Supabase clients, `requireRole`, `staffAction`, `read`, formatting, shared UI and the PGlite test setup
-- [ ] Leave behind its migrations, business screens, prices and documents
-- [ ] Remove its names, domain and Supabase references
-- [ ] Write `CLAUDE.md` with the rules above, the commands and the layout
+- [x] Copy configuration, sign-in and demo login, Supabase clients, `requireRole`, `staffAction`, `read`, formatting, shared UI and the PGlite test setup
+- [x] Leave behind its migrations, business screens, prices and documents
+- [x] Remove its names, domain and Supabase references
+- [x] Write `CLAUDE.md` with the rules above, the commands and the layout
 
 **Done when:** lint, typecheck and build pass, and the first commit says the foundation came from `ark_assessment` at `3b98dcf`.
 

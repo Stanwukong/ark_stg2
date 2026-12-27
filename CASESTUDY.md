@@ -1,6 +1,6 @@
 # Transaction monitoring: case study
 
-**Status, 27 December 2026:** the foundation from stage one is in place and runs locally. The database, import, alerts and AI are not built yet. Decisions below marked "Planned" may change.
+**Status, 27 December 2026:** the foundation from stage one is in place. The database tables and access rules are written and tested locally, but are not on a hosted project yet. The import, alerts, screens and AI are not built yet. Decisions below marked "Planned" may change.
 
 ## The problem
 
@@ -65,6 +65,21 @@ Sign-in, session handling, form handling, shared screen parts and the test setup
 
 **Trade-off:** if the wrong version of a reference arrives first, the application cannot replace it.
 
+### 10. The database decides who can read what
+Each company's records are protected by row-level security, so a mistake in a page cannot expose another company. One database function defines which companies a user can read, and every rule uses it. Administrators and officers see all companies. A viewer sees only assigned ones, and sees an email only when it supports a transaction or alert of that company. Emails that match no company are visible to staff only.
+
+**Trade-off:** viewers cannot see who wrote a note, because staff profiles are hidden from them.
+
+### 11. History cannot be edited
+Emails, import results, transactions, notes and the audit log can be added but not changed or deleted, even by the server's own key. Clearing them works only in a database marked as a demo, which the planned demo reset needs.
+
+**Trade-off:** a mistake can only be corrected by adding a new record.
+
+### 12. Each distinct email is stored once
+The same email can appear twice in a file, or in both file formats. It is stored once, and each appearance gets its own result. Import counts therefore still add up to the number of emails in the file.
+
+**Trade-off:** the import must decide when two copies are the same email. That part is planned for the import step.
+
 ## Assumptions
 
 - Opening balances are taken from Ark's README and are not verified.
@@ -84,9 +99,11 @@ Sign-in, session handling, form handling, shared screen parts and the test setup
 
 Expected results were calculated by a separate script before the application was written. The application must match them for both file formats, and again after a second batch of invented emails with late, conflicting and invalid records. Results will be added here once the tests have run.
 
+The access tests run the real migrations on an in-memory Postgres. They place a marked record of every kind in both companies, sign in as each role, and search every table for the other company's markers. New tables and views are included automatically.
+
 ## Known limitations
 
-To be recorded during the build.
+- Sign-in accounts and company access are created by a script, not in the application.
 
 ## Before production
 
@@ -95,7 +112,7 @@ To be recorded during the build.
 ## Use of AI
 
 - **Claude, before the build:** analysed the brief and the emails, wrote the separate script and the extra test emails, and drafted the plan and this document.
-- **Claude Code, during the build:** checked the plan against the brief, recalculated the main expected results from the emails with a second script, proposed the data model, and copied and adapted the stage one foundation.
+- **Claude Code, during the build:** checked the plan against the brief, recalculated the main expected results from the emails with a second script, proposed the data model, copied and adapted the stage one foundation, and wrote the database schema, access rules and their tests.
 - **The candidate:** to be recorded.
 
 ## Working hours

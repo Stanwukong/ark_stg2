@@ -39,8 +39,8 @@ Priorities, in order: correct figures, traceability, security, usefulness, appea
 - `src/lib/demo.ts`: demo accounts. Demo mode is on when `SEED_PASSWORD` is set on the server.
 - `src/components/`: shared UI. Use `ActionForm` for forms.
 - `src/app/(portal)/`: the signed-in pages. `src/app/login/`: sign-in.
-- `supabase/migrations/`: never edit one that is applied to the hosted project. Add a new one.
-- `tests/db/harness.ts`: test database, with `as(user, sql)` to query as a demo user
+- `supabase/migrations/`: 1 schema, guards and audit, 2 RLS and grants. `supabase/seed.sql` adds the demo marker, companies, accounts and demo profiles. Never edit one that is applied to the hosted project. Add a new one.
+- `tests/db/harness.ts`: test database, with `as(user, sql)` to query as a demo user. `sample.ts` puts a marked record of every kind in both companies. Add new tables to it.
 - `fixtures/`: supplied emails, the extra batch and the expected results
 
 ## Rules that must hold
@@ -73,6 +73,8 @@ If a result differs from `fixtures/expected_results.json`, find out why. Never c
 - A transaction dated before the account's opening date is held for review.
 - One low-liquidity alert per period below the floor.
 - The AI provider is Anthropic, with the model set by an environment variable.
+
+`private.readable_companies()` is the only definition of who reads which company. Use it in every company policy.
 
 A new table needs RLS enabled, a read policy, explicit grants, an audit trigger where people can change it, and an entry in the access test. A new function needs `revoke all ... from public, anon, authenticated` before any grant.
 
