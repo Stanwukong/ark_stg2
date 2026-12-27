@@ -76,13 +76,13 @@ The other 18 emails: 11 duplicates (5 exact repeats, 3 bank resends, 3 staff for
 **Done when:** tests show a viewer of one company cannot read the other's records by any route, and sign-in works on the live site.
 
 ### 2. Ingestion
-- [ ] One pipeline for `.mbox` and `.csv`: store raw, decode, unwrap forwards, identify the bank by exact sender domain, parse, validate, match the account, check for duplicates, post
-- [ ] A separate parser for each bank, so a third can be added without touching the others
-- [ ] Outcomes: posted, duplicate, conflicting reference, missing or invalid amount, invalid date, unknown sender or account, failed attempt, not a transaction, needs review
-- [ ] Same reference with different details is held as a conflict and changes nothing
-- [ ] Each import succeeds or fails as a whole, and repeating it is safe
-- [ ] Import summary with a count for each outcome
-- [ ] Review queue showing the original email beside the extracted fields and the reason
+- [x] One pipeline for `.mbox` and `.csv`: store raw, decode, unwrap forwards, identify the bank by exact sender domain, parse, validate, match the account, check for duplicates, post
+- [x] A separate parser for each bank, so a third can be added without touching the others
+- [x] Outcomes: posted, duplicate, conflicting reference, missing or invalid amount, invalid date, unknown sender or account, failed attempt, not a transaction, needs review
+- [x] Same reference with different details is held as a conflict and changes nothing
+- [x] Each import succeeds or fails as a whole, and repeating it is safe
+- [x] Import summary with a count for each outcome
+- [x] Review queue showing the original email beside the extracted fields and the reason
 
 **Done when:** both formats match `supplied_dataset` in the expected results, and importing the CSV after the mbox adds no transactions.
 

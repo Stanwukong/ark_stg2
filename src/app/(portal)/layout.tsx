@@ -5,10 +5,11 @@ import { PortalShell } from "./shell";
 
 const everyone: [string, string][] = [["/", "Overview"]];
 const staffOnly: [string, string][] = [["/imports", "Imports"], ["/review", "Review"]];
+const adminOnly: [string, string][] = [["/settings", "Alert limits"]];
 
 export default async function PortalLayout({ children }: LayoutProps<"/">) {
   const profile = await requireRole();
-  const links = staff.includes(profile.role) ? [...everyone, ...staffOnly] : everyone;
+  const links = [...everyone, ...(staff.includes(profile.role) ? staffOnly : []), ...(profile.role === "admin" ? adminOnly : [])];
   return (
     <PortalShell user={profile.full_name} role={label(profile.role)} nav={<PortalNav home="/" links={links} />}>
       {children}

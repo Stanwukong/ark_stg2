@@ -67,3 +67,13 @@ export async function getEmail(id: string) {
   results.sort((a, b) => time(b).localeCompare(time(a)) || b.position - a.position);
   return { email, results, held };
 }
+
+export type Limits = {
+  id: string; name: string; liquidity_floor: string; large_transfer_limit: string; net_outflow_days: number; concentration_limit_pct: string;
+};
+
+export async function listLimits() {
+  const db = await createClient();
+  return read<Limits[]>(db.from("companies")
+    .select("id, name, liquidity_floor::text, large_transfer_limit::text, net_outflow_days, concentration_limit_pct::text").order("name"));
+}

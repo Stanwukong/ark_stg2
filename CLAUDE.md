@@ -45,11 +45,13 @@ Priorities, in order: correct figures, traceability, security, usefulness, appea
 - `src/lib/supabase/server.ts`: acts as the signed-in user. `admin.ts` bypasses RLS and is only for trusted server jobs.
 - `src/lib/demo.ts`: demo accounts. Demo mode is on when `SEED_PASSWORD` is set on the server.
 - `src/lib/ingest/`: reads files and emails into fields, and changes nothing. Each bank has one file in `banks/`. The database function `import_emails` matches accounts, finds duplicates and conflicts, and posts.
+- Figures come from the views `account_ledger`, `account_positions`, `daily_cash_flow` and `alert_overview`. `private.expected_alerts` holds the alert rules, and `private.rebuild_alerts` matches them to stored alerts. Imports and limit changes call it. `set_alert_status` is the only way to change a status.
+- `src/lib/limits.ts`: checks the alert limits form. Amounts stay text.
 - `src/lib/records.ts`: loaders for the pages. They take no role, because RLS decides what comes back.
 - `src/components/`: shared UI. Use `ActionForm` for forms.
 - `src/app/(portal)/`: the signed-in pages. `src/app/login/`: sign-in.
-- `supabase/migrations/`: 1 schema, guards and audit, 2 RLS and grants, 3 import and review queue. `supabase/seed.sql` adds the demo marker, companies, accounts and demo profiles. Never edit one that is applied to the hosted project. Add a new one.
-- `tests/db/harness.ts`: test database, with `as(user, sql)` to query as a demo user. Use `createTemplate()` when each test needs a fresh database. `sample.ts` puts a marked record of every kind in both companies. Add new tables to it.
+- `supabase/migrations/`: 1 schema, guards and audit, 2 RLS and grants, 3 import and review queue, 4 balances and alerts (not yet on the hosted project). `supabase/seed.sql` adds the demo marker, companies, accounts and demo profiles. Never edit one that is applied to the hosted project. Add a new one.
+- `tests/db/harness.ts`: test database, with `as(user, sql)` to query as a demo user. Use `createTemplate(prepare)` when each test needs a fresh database. `sample.ts` puts a marked record of every kind in both companies. Add new tables to it.
 - `fixtures/`: supplied emails, the extra batch and the expected results
 
 ## Rules that must hold
@@ -81,6 +83,8 @@ If a result differs from `fixtures/expected_results.json`, find out why. Never c
 - Forwards are accepted only from the exact domain `bas-finance.example`.
 - A transaction dated before the account's opening date is held for review.
 - One low-liquidity alert per period below the floor.
+- Extra indicators: every failed debit, net outflow 3 days in a row, and over 20% of outflow to one named counterparty. Admins can change the last two per company.
+- An alert that no longer applies is "cleared" and keeps its notes. A resolved alert reopens when its transactions or figures change, not when only the limit changes.
 - The AI provider is Anthropic, with the model set by an environment variable.
 
 `private.readable_companies()` is the only definition of who reads which company. Use it in every company policy.

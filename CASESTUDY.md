@@ -1,6 +1,6 @@
 # Transaction monitoring: case study
 
-**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. All four demo accounts can sign in to it, and the application has been used against it from a local copy. It is not deployed to a public address yet. The import and review queue are built and pass their tests locally. They have also been used in a browser with the hosted database. Balances, alerts, dashboards and AI are not built yet. Decisions below marked "Planned" may change.
+**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. All four demo accounts can sign in to it, and the application has been used against it from a local copy. It is not deployed to a public address yet. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built and pass their tests locally, but are not on the hosted database yet. Dashboards, alert pages and AI are not built yet. Decisions below marked "Planned" may change.
 
 ## The problem
 
@@ -36,14 +36,16 @@ Nothing is guessed. The officer sees the original email, what was extracted and 
 **Trade-off:** some emails need manual attention.
 
 ### 4. The database calculates every figure
-**Planned.** Balances are rebuilt in time order after each import, because a late email changes everything after it.
+Balances, totals and daily cash flow are database views. They are worked out from the transactions each time they are read, in time order, so a late email corrects every later balance by itself. The plan was to store balances and rebuild them after each import. A view is simpler and cannot be out of date.
 
-**Trade-off:** more logic lives in SQL.
+Alerts are stored, because they carry notes and a status. They are recalculated in the same database transaction as each import or change of limit.
+
+**Trade-off:** more logic lives in SQL, and every page view repeats the calculation. That is fast for hundreds of transactions, but has not been measured with a large volume.
 
 ### 5. One alert for each period below the floor
-**Planned.** Alpha's balance is below its floor after 40 transactions, in 22 separate periods. One alert per period keeps the list usable, and each alert lists its transactions.
+In the supplied emails, Alpha's balance is below its floor after 40 transactions, in 22 separate periods. One alert per period keeps the list usable. Each alert holds its transactions, lowest balance, start and end.
 
-**Trade-off:** the alert count is lower than a simple count of transactions, so both numbers are shown.
+**Trade-off:** the alert count is lower than a simple count of transactions, so both numbers will be shown on the dashboard.
 
 ### 6. AI explains the figures and never produces them
 **Planned.** The model receives calculated facts and must name the ones it relies on. Code checks each reference and figure before anything is shown. If the check fails, the officer sees a plain summary written by code.
@@ -51,7 +53,7 @@ Nothing is guessed. The officer sees the original email, what was extracted and 
 **Trade-off:** reports are less free-flowing, and some valid wording may be rejected.
 
 ### 7. Risk thresholds belong to the company
-**Planned.** The brief asks for thresholds at company level. Each one applies to every account the company holds.
+The brief asks for thresholds at company level. Each one applies to every account the company holds. An administrator can change them, the change is recorded in the audit log, and past transactions are checked again straight away.
 
 **Trade-off:** two accounts of one company cannot have different floors.
 
@@ -89,6 +91,20 @@ TypeScript reads the file and turns each email into fields. One database functio
 
 **Trade-off:** an unfamiliar layout is held for review until its parser is updated.
 
+### 14. Three extra warning signs, with simple rules
+- **Failed debit:** every failed debit attempt raises an alert. The same attempt reported twice raises one.
+- **Net outflow:** more money leaves than arrives for 3 days in a row.
+- **Concentration:** one named counterparty receives more than 20% of all money paid out.
+
+The defaults of 3 days and 20% were chosen after looking at the supplied data, where each flags Alpha once and Horizon not at all. They are starting points and not tested predictors of risk. An administrator can change both for each company.
+
+**Trade-off:** concentration counts only payments whose description names a company, so the real share may be higher.
+
+### 15. An alert keeps its history when the facts change
+Recalculating updates the existing alert and does not make a second copy. If a late email moves the start of a low period, the alert moves with it and keeps its notes. An alert that no longer applies is marked as cleared, not deleted. A resolved alert reopens if its transactions or lowest balance change, but not when only the limit changes. Resolving needs a note.
+
+**Trade-off:** when two low periods merge into one, only one alert stays current. The other is cleared and keeps its notes.
+
 ## Assumptions
 
 - Opening balances are taken from Ark's README and are not verified.
@@ -115,9 +131,14 @@ TypeScript reads the file and turns each email into fields. One database functio
 - **Cause:** each database test file holds a full Postgres in memory, and the laptop had about 2 GB free.
 - **Fix:** at most three test files run at once, the build runs after the tests, and tests copy a prepared database instead of building one each time.
 
+### Merged alerts came back on the wrong period
+- **What we saw:** a test raised the balance floor so that 22 low periods became one, then lowered it again. The periods came back, but some alerts were attached to a different period from before, so their notes would have been too.
+- **Cause:** the merged alert was offered to the first overlapping period before checking whether that period had an earlier alert of its own.
+- **Fix:** a period now takes back its own earlier alert first. The test checks that every alert returns to its original period with its status.
+
 ## Testing
 
-Expected results were calculated by a separate script before the application was written. The application must match them for both file formats, and again after a second batch of invented emails with late, conflicting and invalid records. On 27 December both file formats matched the expected email outcomes, transaction counts, inflows and outflows for each company, and matched again after the second batch. Balances and alerts are not compared yet, because they are not built.
+Expected results were calculated by a separate script before the application was written. The application must match them for both file formats, and again after a second batch of invented emails with late, conflicting and invalid records. On 27 December both file formats matched the expected email outcomes, transaction counts, inflows and outflows for each company, and matched again after the second batch. Once balances and alerts were built, every company figure in the expected results was compared as well: daily cash flow, estimated and reported balances, low periods and large payments. All of them matched for both file formats, before and after the second batch.
 
 The access tests run the real migrations on an in-memory Postgres. They place a marked record of every kind in both companies, sign in as each role, and search every table for the other company's markers. New tables and views are included automatically.
 
@@ -139,7 +160,7 @@ To be recorded during the build.
 ## Use of AI
 
 - **Claude, before the build:** analysed the brief and the emails, wrote the separate script and the extra test emails, and drafted the plan and this document.
-- **Claude Code, during the build:** checked the plan against the brief, recalculated the main expected results from the emails with a second script, proposed the data model, copied and adapted the stage one foundation, wrote the database schema, access rules, email import and review queue, and wrote their tests.
+- **Claude Code, during the build:** checked the plan against the brief, recalculated the main expected results from the emails with a second script, proposed the data model, copied and adapted the stage one foundation, wrote the database schema, access rules, email import, review queue, balances and alert rules, and wrote their tests.
 - **The candidate:** to be recorded.
 
 ## Working hours

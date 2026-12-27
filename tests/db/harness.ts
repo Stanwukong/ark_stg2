@@ -16,8 +16,9 @@ export async function createTestDb() {
 }
 
 /** Builds one database and returns a function that copies it, which is much faster than building one for each test. */
-export async function createTemplate() {
+export async function createTemplate(prepare?: (t: TestDb) => Promise<unknown>) {
   const template = await build();
+  await prepare?.(helpers(template));
   return { copy: async () => helpers((await template.clone()) as PGlite), close: () => template.close() };
 }
 
