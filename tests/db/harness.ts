@@ -12,6 +12,16 @@ export type User = (typeof demoAccounts)[number]["user"];
 
 /** An in-memory Postgres with the real migrations and seed applied. */
 export async function createTestDb() {
+  return helpers(await build());
+}
+
+/** Builds one database and returns a function that copies it, which is much faster than building one for each test. */
+export async function createTemplate() {
+  const template = await build();
+  return { copy: async () => helpers((await template.clone()) as PGlite), close: () => template.close() };
+}
+
+async function build() {
   const db = await PGlite.create();
   await db.exec(readFileSync(join(root, "tests", "db", "supabase-stub.sql"), "utf8"));
   if (existsSync(migrations)) {
@@ -23,7 +33,10 @@ export async function createTestDb() {
     await db.query("insert into auth.users (email) values ($1)", [demoEmail(user)]);
   }
   if (existsSync(seed)) await db.exec(readFileSync(seed, "utf8"));
+  return db;
+}
 
+function helpers(db: PGlite) {
   /** Runs one query as the table owner, bypassing RLS. */
   const admin = async (sql: string, params: unknown[] = []) => (await db.query<Row>(sql, params)).rows;
 

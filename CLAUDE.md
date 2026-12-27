@@ -27,7 +27,7 @@ Priorities, in order: correct figures, traceability, security, usefulness, appea
 - `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`
 - `npm test`: all tests. One file: `npm test -- tests/format.test.ts`. Use this and not `npx vitest`, which finds no tests when VS Code opens the folder as `c:\`.
 - `npm run seed:users`: creates the demo logins on a hosted project. Ask first.
-- Lint, tests and build can run at the same time. Run typecheck after the build, because both write to `.next`.
+- Run tests and lint together, then the build, then typecheck. The build and the tests each need a lot of memory, and running them together makes tests time out. Build and typecheck both write to `.next`.
 
 ## Hosted project
 
@@ -44,10 +44,12 @@ Priorities, in order: correct figures, traceability, security, usefulness, appea
 - `src/lib/format.ts`: `naira` takes the database's text form of an amount, never a number
 - `src/lib/supabase/server.ts`: acts as the signed-in user. `admin.ts` bypasses RLS and is only for trusted server jobs.
 - `src/lib/demo.ts`: demo accounts. Demo mode is on when `SEED_PASSWORD` is set on the server.
+- `src/lib/ingest/`: reads files and emails into fields, and changes nothing. Each bank has one file in `banks/`. The database function `import_emails` matches accounts, finds duplicates and conflicts, and posts.
+- `src/lib/records.ts`: loaders for the pages. They take no role, because RLS decides what comes back.
 - `src/components/`: shared UI. Use `ActionForm` for forms.
 - `src/app/(portal)/`: the signed-in pages. `src/app/login/`: sign-in.
-- `supabase/migrations/`: 1 schema, guards and audit, 2 RLS and grants. `supabase/seed.sql` adds the demo marker, companies, accounts and demo profiles. Never edit one that is applied to the hosted project. Add a new one.
-- `tests/db/harness.ts`: test database, with `as(user, sql)` to query as a demo user. `sample.ts` puts a marked record of every kind in both companies. Add new tables to it.
+- `supabase/migrations/`: 1 schema, guards and audit, 2 RLS and grants, 3 import and review queue. `supabase/seed.sql` adds the demo marker, companies, accounts and demo profiles. Never edit one that is applied to the hosted project. Add a new one.
+- `tests/db/harness.ts`: test database, with `as(user, sql)` to query as a demo user. Use `createTemplate()` when each test needs a fresh database. `sample.ts` puts a marked record of every kind in both companies. Add new tables to it.
 - `fixtures/`: supplied emails, the extra batch and the expected results
 
 ## Rules that must hold

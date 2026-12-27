@@ -52,7 +52,10 @@ export function Stats({ items }: { items: { label: string; value: ReactNode; det
 const tones: Record<string, string> = {
   high: "bg-red-100 text-red-900", medium: "bg-amber-100 text-amber-900",
   open: "bg-amber-100 text-amber-900", acknowledged: "bg-sky-100 text-sky-900",
-  resolved: "bg-emerald-100 text-emerald-900",
+  resolved: "bg-emerald-100 text-emerald-900", posted: "bg-emerald-100 text-emerald-900",
+  conflicting_reference: "bg-red-100 text-red-900", unknown_sender_or_account: "bg-amber-100 text-amber-900",
+  missing_or_invalid_amount: "bg-amber-100 text-amber-900", invalid_date: "bg-amber-100 text-amber-900",
+  needs_review: "bg-amber-100 text-amber-900", failed: "bg-red-100 text-red-900",
 };
 
 /** `value` sets the colour. `text` replaces the wording. */
