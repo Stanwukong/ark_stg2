@@ -1,6 +1,6 @@
 # Transaction monitoring: case study
 
-**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. The application is deployed at https://monitor.femiajanaku.com, where all four demo accounts can sign in. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built, and the hosted database has them too. The dashboard, company pages, transaction register and alert pages are built and on the public site. AI reports and the question box are on the public site too. The demo reset and the sample files are built and tested locally, and the hosted database is ready for them. The reset has not been run on the public site yet.
+**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. The application is deployed at https://monitor.femiajanaku.com, where all four demo accounts can sign in. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built, and the hosted database has them too. The dashboard, company pages, transaction register and alert pages are built and on the public site. AI reports, the question box, the sample files and the demo reset are on the public site too.
 
 ## The problem
 
@@ -181,6 +181,12 @@ Two separate switches protect real data. The application must be in demo mode, a
 - **Cause:** the model wrote phrases such as "Two warehousing debits". The count was its own and appeared in no fact. In a later run it worked out "30 minutes" between two payments.
 - **Fix:** the instructions now tell the model to name items and not to count them or work out durations. The check was not loosened.
 
+### A real balance was used as an example in the AI instructions
+- **What we saw:** the final review searched the code for every amount in the expected results. One was in the instructions for the AI report, as an example of how to write an amount.
+- **Cause:** the example was copied from the supplied data. It was Alpha's closing balance.
+- **Effect:** none was seen. The check refuses any amount that is not in the facts. It still broke our own rule that the application must not contain expected results.
+- **Fix:** the example is now an invented amount, and a test compares the instructions with the expected results.
+
 ## Testing
 
 Expected results were calculated by a separate script before the application was written. The application must match them for both file formats, and again after a second batch of invented emails with late, conflicting and invalid records. On 27 December both file formats matched the expected email outcomes, transaction counts, inflows and outflows for each company, and matched again after the second batch. Once balances and alerts were built, every company figure in the expected results was compared as well: daily cash flow, estimated and reported balances, low periods and large payments. All of them matched for both file formats, before and after the second batch.
@@ -208,6 +214,10 @@ The AI migration was then applied to the hosted project. The facts and filtered 
 The new version was then checked on the public site. Reports for both companies were written by AI and passed the check first time, in 23 and 18 seconds. A question about fuel gave the right filters and total, and an instruction to resolve all alerts was declined. The application was moved from Washington to Dublin, close to its database. Pages took about 1.3 to 2.9 seconds before the move and 0.5 to 1.1 seconds after it.
 
 The reset is tested by filling every table, changing the limits, resetting, and comparing the whole database with a new one. The supplied emails then give the expected results again. In a browser with a local test database, a new visitor's path worked from sign-in to an alert, using only what the pages show.
+
+The final review ran on the public site on 27 December, starting with a demo reset. After the mailbox file, the CSV and the second batch, every company figure matched the expected results each time. The CSV added nothing. Alpha's floor and large payment limit were then changed. The new low periods, transactions below the floor and large payments matched a separate calculation. An alert resolved before the change stayed resolved. Importing two of the files again posted nothing, and the figures matched again once the limits were restored.
+
+Each viewer's account was then used to try to reach the other company. Every table and view was read through the API and searched for the other company's records, and none were found. Attempts to change data were refused or changed nothing. Alpha's viewer opened direct links to a Horizon company, report, transaction, alert and email, and got "Page not found" each time. Their export held only their own 95 transactions. No secret key was found in the Git history or in the files sent to the browser.
 
 ## Known limitations
 

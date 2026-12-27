@@ -125,9 +125,9 @@ The other 18 emails: 11 duplicates (5 exact repeats, 3 bank resends, 3 staff for
 **Done when:** a new visitor can sign in, import and reach an alert without instructions.
 
 ### 7. Review
-- [ ] On the live site: import the mbox, then the CSV, then the extra batch, change a threshold, resolve an alert and import again. Compare with the expected results.
-- [ ] Try to reach another company's records through pages, the API and exports
-- [ ] Search for hardcoded totals and exposed keys
+- [x] On the live site: import the mbox, then the CSV, then the extra batch, change a threshold, resolve an alert and import again. Compare with the expected results.
+- [x] Try to reach another company's records through pages, the API and exports
+- [x] Search for hardcoded totals and exposed keys
 
 ### 8. Submit
 - [ ] `README.md` covers architecture, ingestion and validation, calculations and risk rules, AI and its safeguards, limitations, and production and scaling

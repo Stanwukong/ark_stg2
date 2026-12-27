@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { checkReport, claims, type Report } from "../src/lib/ai/check";
 import type { Fact } from "../src/lib/ai/facts";
 import { questionPrompt, questionSchema, toFilters, type QuestionAnswer } from "../src/lib/ai/question";
-import { plainReport, writeReport, type Prompt } from "../src/lib/ai/report";
+import { plainReport, reportPrompt, writeReport, type Prompt } from "../src/lib/ai/report";
 
 const facts: Fact[] = [
   { id: "outflow", text: "Total outflow was ₦79,645,000 from 52 debits." },
@@ -46,6 +48,14 @@ describe("the check on a report", () => {
 });
 
 describe("writing a report", () => {
+  // Found in review: the example amount in the prompt was once a company's real balance.
+  test("the prompt's own text contains no figure from the expected results", () => {
+    const results = readFileSync(join(import.meta.dirname, "..", "fixtures", "expected_results.json"), "utf8");
+    const examples = reportPrompt("Alpha", [], []).system.match(/₦[\d,]+/g) ?? [];
+    expect(examples).not.toEqual([]);
+    for (const amount of examples) expect(results).not.toContain(`"${amount.replace(/[₦,]/g, "")}.00"`);
+  });
+
   const good = report("Outflow was ₦79,645,000.", ["outflow"]), bad = report("Outflow was ₦1.", ["outflow"]);
   const model = (...answers: (Report | Error)[]) => {
     const prompts: Prompt[] = [];
