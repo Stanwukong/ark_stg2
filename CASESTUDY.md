@@ -1,6 +1,6 @@
 # Transaction monitoring: case study
 
-**Status, 27 December 2026:** the foundation from stage one is in place. The database tables and access rules are written and tested locally, but are not on a hosted project yet. The import, alerts, screens and AI are not built yet. Decisions below marked "Planned" may change.
+**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. All four demo accounts can sign in to it, and the application has been used against it from a local copy. It is not deployed to a public address yet. The import, alerts, screens and AI are not built yet. Decisions below marked "Planned" may change.
 
 ## The problem
 
@@ -95,11 +95,18 @@ The same email can appear twice in a file, or in both file formats. It is stored
 - **Cause:** VS Code opened the folder as `c:\` while Node resolved files as `C:\`. Vitest loaded itself twice. The same tests passed from the upper case path.
 - **Fix:** correcting the path in the Vitest configuration was too late to help. `npm test` now uses a short script that starts Vitest from the corrected path.
 
+### The demo accounts could not be created at first
+- **What we saw:** the hosted project answered "Invalid API key" when the account script ran. The setup commands then carried on and tried to load the seed.
+- **Cause:** the local settings held the secret key of the stage one project. The setup commands were also not stopping at the first failure.
+- **Fix:** the key was replaced, and the setup now stops at the first failure. The seed had refused to run without the accounts, so nothing was left half done.
+
 ## Testing
 
 Expected results were calculated by a separate script before the application was written. The application must match them for both file formats, and again after a second batch of invented emails with late, conflicting and invalid records. Results will be added here once the tests have run.
 
 The access tests run the real migrations on an in-memory Postgres. They place a marked record of every kind in both companies, sign in as each role, and search every table for the other company's markers. New tables and views are included automatically.
+
+On 27 December the same rules were checked on the hosted project with real sign-ins. Each viewer saw only their own company, account and profile. Officers and viewers could not change thresholds, and anonymous requests were refused for every table. There were no emails or transactions in it yet, so separation of those records has so far been tested locally only.
 
 ## Known limitations
 

@@ -29,6 +29,13 @@ Priorities, in order: correct figures, traceability, security, usefulness, appea
 - `npm run seed:users`: creates the demo logins on a hosted project. Ask first.
 - Lint, tests and build can run at the same time. Run typecheck after the build, because both write to `.next`.
 
+## Hosted project
+
+- Supabase project `ark_stg2`, ref `jzfomgcizrwzwenqwacz`. Always pass `--remote=jzfomgcizrwzwenqwacz`, so a command cannot reach stage one's `ark_db`.
+- Migrations 1 and 2, `config.jsonc`, the demo logins and `seed.sql` were applied on 27 December 2026. Do not run the seed there again.
+- Automatic deployment from GitHub is off. For a new migration, run `npx supabase db push --remote=<ref> --dry-run`, show the user the result and wait for approval.
+- Chain hosted commands with `&&`, so a failure stops the rest.
+
 ## Layout
 
 - `src/lib/auth.ts`: `requireRole(...roles)`. Call it in every page and server action.
