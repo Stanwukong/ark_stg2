@@ -10,6 +10,8 @@ const rules: [category: string, pattern: RegExp][] = [
 const purchases = /\b(suppliers?|vendors?|purchas(e|ing)|restock|inventory|stock|seed)\b/i;
 const sales = /\b(sales?|customers?|buyers?|distributors?|retail|wholesale|exports?|trade|trading|merchants?)\b/i;
 
+export const categories = [...rules.map(([category]) => category), "Purchases and suppliers", "Sales and customers", "Uncategorised"];
+
 /** A company name has every word capitalised and ends like one. "Trade supplier" and "Diesel purchase" do not. */
 const companyName = /^(?:[A-Z][A-Za-z&'.-]*\s+)+(?:Ltd|Limited|Plc|PLC|Merchants|Partners|Distributors|Buyers|Suppliers|Trading)\.?$/;
 

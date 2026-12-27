@@ -67,11 +67,11 @@ The other 18 emails: 11 duplicates (5 exact repeats, 3 bank resends, 3 staff for
 **Done when:** lint, typecheck and build pass, and the first commit says the foundation came from `ark_assessment` at `3b98dcf`.
 
 ### 1. Database, access and first deployment
-- [ ] Tables: companies, accounts with thresholds, profiles and company access, import batches, raw emails, extraction outcomes, transactions, transaction to email links, alerts, alert notes, AI reports, audit log
-- [ ] Roles: `admin` (thresholds, imports, alerts), `officer` (imports, alerts, notes), `viewer` (reads assigned companies only)
-- [ ] Row-level security, explicit grants, audit triggers, append-only raw emails and audit log
-- [ ] Seed companies, accounts, opening balances and thresholds from Ark's README. No transactions.
-- [ ] New Supabase and Vercel projects, on a custom domain because `vercel.app` timed out on Airtel in stage one
+- [x] Tables: companies, accounts with thresholds, profiles and company access, import batches, raw emails, extraction outcomes, transactions, transaction to email links, alerts, alert notes, AI reports, audit log
+- [x] Roles: `admin` (thresholds, imports, alerts), `officer` (imports, alerts, notes), `viewer` (reads assigned companies only)
+- [x] Row-level security, explicit grants, audit triggers, append-only raw emails and audit log
+- [x] Seed companies, accounts, opening balances and thresholds from Ark's README. No transactions.
+- [x] New Supabase and Vercel projects, on a custom domain because `vercel.app` timed out on Airtel in stage one
 
 **Done when:** tests show a viewer of one company cannot read the other's records by any route, and sign-in works on the live site.
 
@@ -97,23 +97,23 @@ The other 18 emails: 11 duplicates (5 exact repeats, 3 bank resends, 3 staff for
 **Done when:** every company figure matches `supplied_dataset`, then `after_extra_batch` once the extra emails are imported.
 
 ### 4. Screens
-- [ ] Portfolio dashboard: open alerts first, then inflow, outflow, net, estimated and reported balances, volumes, daily cash flow and recent transactions
-- [ ] Company page: the same, plus the balance over time with the floor marked
-- [ ] Register: search, filters for company, account, type and dates, and CSV export
-- [ ] Transaction page with every source email
-- [ ] Alert page: the trigger, the rule, the figures, linked transactions, notes and actions
-- [ ] Empty, loading and error states, and phone width
+- [x] Portfolio dashboard: open alerts first, then inflow, outflow, net, estimated and reported balances, volumes, daily cash flow and recent transactions
+- [x] Company page: the same, plus the balance over time with the floor marked
+- [x] Register: search, filters for company, account, type and dates, and CSV export
+- [x] Transaction page with every source email
+- [x] Alert page: the trigger, the rule, the figures, linked transactions, notes and actions
+- [x] Empty, loading and error states, and phone width
 
 **Done when:** the brief's eight-step user workflow passes on the live site, apart from AI.
 
 ### 5. AI
-- [ ] Code builds a set of facts: metrics, daily flows, alerts, counterparties and referenced transactions. The model sees nothing else.
-- [ ] Structured report: summary, unusual activity, risks, cash flow, recommendations. Each point names its references or metrics.
-- [ ] Checks before display: every reference exists and belongs to the company, and every figure matches a supplied fact. Retry once, then show a summary written by code and labelled as such.
-- [ ] Reports are saved with model, prompt version, facts and time, and marked out of date after new imports
-- [ ] Question box: the model returns a filter in a fixed format, code validates and runs it, and the filter is shown
-- [ ] Daily limit on AI requests, because the demo is open to anyone with the link
-- [ ] The rest of the app works when the AI service is down
+- [x] Code builds a set of facts: metrics, daily flows, alerts, counterparties and referenced transactions. The model sees nothing else.
+- [x] Structured report: summary, unusual activity, risks, cash flow, recommendations. Each point names its references or metrics.
+- [x] Checks before display: every reference exists and belongs to the company, and every figure matches a supplied fact. Retry once, then show a summary written by code and labelled as such.
+- [x] Reports are saved with model, prompt version, facts and time, and marked out of date after new imports
+- [x] Question box: the model returns a filter in a fixed format, code validates and runs it, and the filter is shown
+- [x] Daily limit on AI requests, because the demo is open to anyone with the link
+- [x] The rest of the app works when the AI service is down
 
 **Done when:** tests reject an invented reference, a wrong figure and another company's reference, and the instruction hidden in HB093 changes nothing.
 

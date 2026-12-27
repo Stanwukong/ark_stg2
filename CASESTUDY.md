@@ -1,6 +1,6 @@
 # Transaction monitoring: case study
 
-**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. The application is deployed at https://monitor.femiajanaku.com, where all four demo accounts can sign in. The public site still runs an earlier version, with the import and review queue only. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built, and the hosted database has them too. The dashboard, company pages, transaction register and alert pages are built and work against the hosted database from a local copy. They are not on the public site yet. AI is not built yet. Decisions below marked "Planned" may change.
+**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. The application is deployed at https://monitor.femiajanaku.com, where all four demo accounts can sign in. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built, and the hosted database has them too. The dashboard, company pages, transaction register and alert pages are built and on the public site. AI reports and the question box are built and tested locally, and the hosted database is ready for them. They have not been tried on the public site yet.
 
 ## The problem
 
@@ -48,9 +48,13 @@ In the supplied emails, Alpha's balance is below its floor after 40 transactions
 **Trade-off:** the alert count is lower than a simple count of transactions, so the company page shows both numbers.
 
 ### 6. AI explains the figures and never produces them
-**Planned.** The model receives calculated facts and must name the ones it relies on. Code checks each reference and figure before anything is shown. If the check fails, the officer sees a plain summary written by code.
+The database gathers the facts about one company: totals, daily flows, alerts, counterparties and the transactions behind them. The model receives only those facts, and each point it writes must name the ones it relies on.
 
-**Trade-off:** reports are less free-flowing, and some valid wording may be rejected.
+Code then checks the report. Every named fact must exist for that company. Every amount, percentage, count, date, time and reference in a point must appear in the facts it names. Rounded amounts are refused. A report that fails is requested once more, with the reasons. If that fails too, or the service is down, the officer sees a summary written by code and labelled as such.
+
+Each point shows its facts, with links to the transactions and alerts. A report is marked out of date when the company's transactions, alerts or limits change. Acknowledging an alert does not affect it.
+
+**Trade-off:** some correct wording is refused, such as a count the model made itself. The check covers figures and references, not meaning. A true figure in a misleading sentence would pass, so the page asks the officer to use their own judgement.
 
 ### 7. Risk thresholds belong to the company
 The brief asks for thresholds at company level. Each one applies to every account the company holds. An administrator can change them, the change is recorded in the audit log, and past transactions are checked again straight away.
@@ -117,6 +121,23 @@ The transaction list can be exported as CSV with the same filters and the same a
 
 **Trade-off:** such a description shows an extra quote mark in the spreadsheet.
 
+### 18. The model does not see email descriptions
+A description is free text written by someone outside the institution, and it could contain an instruction. One test email does. The model receives the category and the counterparty in place of the description. The model also has no tools, so it cannot change anything.
+
+**Trade-off:** the report cannot mention details that appear only in a description. A counterparty name still comes from the email, so it is the one piece of outside text that remains. It must look like a company name to be recorded.
+
+### 19. A question becomes a filter, not an answer
+The officer can ask "How much did Alpha spend on fuel after 27 December?". The model sees the question and the filter choices, and no transactions. It fills in a fixed form. Code validates the form, the database finds the transactions and adds up the totals, and the filters are shown so the officer can correct them.
+
+The filters for category, amount and order were added to the transaction list for this, and work without AI.
+
+**Trade-off:** it answers only questions that can be written as a filter. A question about balances or alerts is declined.
+
+### 20. AI use has a daily limit
+The demo is open to anyone with the link, and each request costs money. All users together can make 20 report requests and 60 questions in 24 hours. The database counts them, so the limit cannot be avoided by calling the service directly. Only staff can request a report. Viewers can read reports and ask questions.
+
+**Trade-off:** one visitor can use up the limit for everyone. The rest of the application still works.
+
 ## Assumptions
 
 - Opening balances are taken from Ark's README and are not verified.
@@ -148,6 +169,11 @@ The transaction list can be exported as CSV with the same filters and the same a
 - **Cause:** the merged alert was offered to the first overlapping period before checking whether that period had an earlier alert of its own.
 - **Fix:** a period now takes back its own earlier alert first. The test checks that every alert returns to its original period with its status.
 
+### Correct AI reports were rejected for counting
+- **What we saw:** in the first real test, the first draft for Horizon failed the check six times and had to be written again.
+- **Cause:** the model wrote phrases such as "Two warehousing debits". The count was its own and appeared in no fact. In a later run it worked out "30 minutes" between two payments.
+- **Fix:** the instructions now tell the model to name items and not to count them or work out durations. The check was not loosened.
+
 ## Testing
 
 Expected results were calculated by a separate script before the application was written. The application must match them for both file formats, and again after a second batch of invented emails with late, conflicting and invalid records. On 27 December both file formats matched the expected email outcomes, transaction counts, inflows and outflows for each company, and matched again after the second batch. Once balances and alerts were built, every company figure in the expected results was compared as well: daily cash flow, estimated and reported balances, low periods and large payments. All of them matched for both file formats, before and after the second batch.
@@ -164,8 +190,17 @@ The new screens were checked in a browser against a local test database that run
 
 The migration for these screens was then applied to the hosted project. Portfolio totals and daily cash flow matched the sum of the expected company figures, for officers and for each viewer. Every new page opened against the hosted data, and Alpha's viewer could not open Horizon's page or export its transactions.
 
+On 27 December the brief's user workflow was run on the public site, apart from AI. The second batch was imported again. It added no transactions, and every total stayed the same. An alert was followed to its transaction and then to the bank's email. It was then acknowledged, given a note, resolved and reopened. Every company figure still matched the expected results afterwards.
+
+The AI tests give the check an invented reference, a wrong figure, a rounded amount and a reference from the other company. Each is refused. They also confirm that the instruction hidden in one test email never reaches the model and changes no alert, and that the facts match the expected results. A stand-in for the model is used, so these tests need no key.
+
+Real requests to Claude were made on 27 December with the test data. The reports for both companies passed the check. Eleven different questions were tried. Suitable ones became the right filters. A question about a balance and an instruction to resolve all alerts were declined. In a browser, using a local test database, a report was written, marked out of date after a limit changed, and replaced by the summary written by code when the AI key did not work.
+
+The AI migration was then applied to the hosted project. The facts and filtered totals for each company matched the expected results, each viewer got only their own company's facts, and requests without a sign-in were refused.
+
 ## Known limitations
 
+- The AI check confirms figures and references. It does not confirm that the wording around them is fair.
 - The sender address is taken from the email file. The application cannot prove that an email really came from the bank, because the export has no signature results.
 - If the wrong version of a reference arrives first, it stays posted and the correct one is held.
 - One import can hold up to 2,000 emails or 3.5 MB.
@@ -178,7 +213,8 @@ To be recorded during the build.
 ## Use of AI
 
 - **Claude, before the build:** analysed the brief and the emails, wrote the separate script and the extra test emails, and drafted the plan and this document.
-- **Claude Code, during the build:** checked the plan against the brief, recalculated the main expected results from the emails with a second script, proposed the data model, copied and adapted the stage one foundation, wrote the database schema, access rules, email import, review queue, balances, alert rules and screens, and wrote their tests.
+- **Claude Code, during the build:** checked the plan against the brief, recalculated the main expected results from the emails with a second script, proposed the data model, copied and adapted the stage one foundation, wrote the database schema, access rules, email import, review queue, balances, alert rules, screens and AI features, and wrote their tests.
+- **Claude, inside the application:** writes the company reports and turns questions into filters, within the checks described above.
 - **The candidate:** to be recorded.
 
 ## Working hours

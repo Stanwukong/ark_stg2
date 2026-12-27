@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
+import type { Report } from "@/lib/ai/check";
+import type { CompanyFacts, Fact } from "@/lib/ai/facts";
 import type { AlertRule, AlertStatus } from "@/lib/alerts";
 import { read } from "@/lib/query";
 import { likePattern, type Filters } from "@/lib/register";
@@ -97,7 +100,7 @@ export type Day = { day: string; inflow: string; outflow: string; net: string; t
 export type Posting = {
   id: string; company_id: string; company: string; account_id: string; bank: string; suffix: string; reference: string; type: "credit" | "debit";
   amount: string; occurred_at: string; description: string | null; counterparty: string | null; category: string;
-  reported_balance: string | null; estimated_balance: string; balance_difference: string | null; below_floor: boolean; emails: number;
+  day: string; reported_balance: string | null; estimated_balance: string; balance_difference: string | null; below_floor: boolean; emails: number;
 };
 export type Alert = {
   id: string; company_id: string; account_id: string | null; rule: AlertRule; email_id: string | null; starts_at: string; ends_at: string | null;
@@ -106,7 +109,7 @@ export type Alert = {
 };
 const accountColumns = `account_id, company_id, company, bank, suffix, opening_on, opening_balance::text, transactions, inflow::text, outflow::text, net::text,
   estimated_balance::text, last_transaction_at, lowest_balance::text, reported_balance::text, reported_at, liquidity_floor::text, below_floor, company_open_alerts`;
-const postingColumns = `id, company_id, company, account_id, bank, suffix, reference, type, amount::text, occurred_at, description, counterparty, category,
+const postingColumns = `id, company_id, company, account_id, bank, suffix, reference, type, amount::text, occurred_at, day, description, counterparty, category,
   reported_balance::text, estimated_balance::text, balance_difference::text, below_floor, emails`;
 const alertColumns = `id, company_id, account_id, rule, email_id, starts_at, ends_at, measured_value::text, threshold_value::text, status, status_by,
   status_at, resolution_note, counterparty, transactions, notes`;
@@ -149,27 +152,31 @@ export async function listMismatches(companyId: string) {
     .eq("company_id", companyId).neq("balance_difference", 0).order("occurred_at", { ascending: false }).order("reference").limit(20));
 }
 
-/** One page of the register, newest first. A page past the end becomes the last page. */
+/** One page of the register with the totals of every match. A page past the end becomes the last page. */
 export async function listPostings(filters: Filters, size: number) {
   const db = await createClient();
-  const query = (columns: string, head: boolean) => {
-    let q = db.from("transaction_register").select(columns, { count: "exact", head });
-    if (filters.q) q = q.ilike("search_text", likePattern(filters.q));
-    if (filters.company) q = q.eq("company_id", filters.company);
-    if (filters.account) q = q.eq("account_id", filters.account);
-    if (filters.type) q = q.eq("type", filters.type);
-    if (filters.from) q = q.gte("day", filters.from);
-    if (filters.to) q = q.lte("day", filters.to);
-    return q;
-  };
-  const counted = await query("id", true);
-  if (counted.error || counted.count === null) throw new Error("Could not count transactions", { cause: counted.error });
-  const pages = Math.max(1, Math.ceil(counted.count / size));
+  const search = filters.q ? likePattern(filters.q) : null;
+  const totals = await read<{ transactions: number; inflow: string; outflow: string }>(db.rpc("register_totals", {
+    p_search: search, p_company: filters.company ?? null, p_account: filters.account ?? null, p_type: filters.type ?? null,
+    p_category: filters.category ?? null, p_from: filters.from ?? null, p_to: filters.to ?? null, p_min: filters.min ?? null, p_max: filters.max ?? null,
+  }));
+  const pages = Math.max(1, Math.ceil(totals.transactions / size));
   const page = Math.min(filters.page, pages);
-  const rows = counted.count === 0 ? [] : await read<Posting[]>(query(postingColumns, false)
+  let query = db.from("transaction_register").select(postingColumns);
+  if (search) query = query.ilike("search_text", search);
+  if (filters.company) query = query.eq("company_id", filters.company);
+  if (filters.account) query = query.eq("account_id", filters.account);
+  if (filters.type) query = query.eq("type", filters.type);
+  if (filters.category) query = query.eq("category", filters.category);
+  if (filters.from) query = query.gte("day", filters.from);
+  if (filters.to) query = query.lte("day", filters.to);
+  if (filters.min) query = query.gte("amount", filters.min);
+  if (filters.max) query = query.lte("amount", filters.max);
+  if (filters.sort === "largest") query = query.order("amount", { ascending: false });
+  const rows = totals.transactions === 0 ? [] : await read<Posting[]>(query
     .order("occurred_at", { ascending: false }).order("reference", { ascending: false }).order("id")
     .range((page - 1) * size, page * size - 1));
-  return { rows, count: counted.count, page, pages };
+  return { rows, totals, count: totals.transactions, page, pages };
 }
 
 export async function getPosting(id: string) {
@@ -221,4 +228,20 @@ export async function getAlert(id: string) {
 export async function listAccounts() {
   const db = await createClient();
   return read<Account[]>(db.from("account_overview").select(accountColumns).order("company").order("bank").order("suffix"));
+}
+
+/** Everything the AI may see about a company, or null when the reader cannot see it. */
+export async function getFacts(companyId: string) {
+  const db = await createClient();
+  const facts = await read<CompanyFacts | null>(db.rpc("company_facts", { p_company_id: companyId }));
+  return facts && { facts, hash: createHash("sha256").update(JSON.stringify(facts)).digest("hex") };
+}
+
+export type SavedReport = {
+  id: string; report: Report; facts: Fact[]; facts_hash: string; model: string | null; prompt_version: string; created_at: string;
+};
+export async function latestReport(companyId: string) {
+  const db = await createClient();
+  return read<SavedReport | null>(db.from("ai_reports").select("id, report, facts, facts_hash, model, prompt_version, created_at")
+    .eq("company_id", companyId).order("created_at", { ascending: false }).limit(1).maybeSingle());
 }

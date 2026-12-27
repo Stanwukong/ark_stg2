@@ -25,7 +25,8 @@ export default async function OverviewPage() {
         <Table columns={["Company", "#Estimated balance", "#Bank-reported balance", "#Inflow", "#Outflow", "#Net", "#Transactions", "#Open alerts"]} empty="No companies.">
           {accounts.map((row) => (
             <tr key={row.account_id}>
-              <td><Link href={`/companies/${row.company_id}`} className={linkClass}>{row.company}</Link><span className="block whitespace-nowrap text-slate-600">{accountName(row)}</span></td>
+              <td><Link href={`/companies/${row.company_id}`} className={linkClass}>{row.company}</Link><span className="block whitespace-nowrap text-slate-600">{accountName(row)}</span>
+                <Link href={`/companies/${row.company_id}/insights`} className={linkClass}>AI insights</Link></td>
               <Num>{naira(row.estimated_balance)}{row.below_floor && <span className="mt-0.5 block"><Badge value="below_floor" /></span>}</Num>
               <Num>{row.reported_balance ? <>{naira(row.reported_balance)}<span className="block text-xs text-slate-600">{moment(row.reported_at)}</span></> : "None yet"}</Num>
               <Num>{naira(row.inflow)}</Num>

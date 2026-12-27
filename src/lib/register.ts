@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { categories } from "./ingest/describe";
+
+const amount = z.string().trim().transform((text) => text.replaceAll(",", "")).pipe(z.string().regex(/^\d{1,16}(\.\d{1,2})?$/)).optional().catch(undefined);
 
 /** Register filters from the address bar. A value that makes no sense is dropped, and its field shows empty. */
 const schema = z.object({
@@ -8,6 +11,10 @@ const schema = z.object({
   type: z.enum(["credit", "debit"]).optional().catch(undefined),
   from: z.iso.date().optional().catch(undefined),
   to: z.iso.date().optional().catch(undefined),
+  category: z.enum(categories).optional().catch(undefined),
+  min: amount,
+  max: amount,
+  sort: z.enum(["largest"]).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(100_000).catch(1),
 });
 export type Filters = z.output<typeof schema>;

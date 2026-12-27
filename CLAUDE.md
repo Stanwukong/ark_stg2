@@ -33,7 +33,7 @@ Priorities, in order: correct figures, traceability, security, usefulness, appea
 
 - Supabase project `ark_stg2`, ref `jzfomgcizrwzwenqwacz`. Always pass `--remote=jzfomgcizrwzwenqwacz`, so a command cannot reach stage one's `ark_db`.
 - Live site: https://monitor.femiajanaku.com, on Vercel. It uses this same project.
-- Migrations 1 to 5, `config.jsonc`, the demo logins and `seed.sql` were applied on 27 December 2026. Do not run the seed there again.
+- Migrations 1 to 6, `config.jsonc`, the demo logins and `seed.sql` were applied on 27 December 2026. Do not run the seed there again.
 - Automatic deployment from GitHub is off. For a new migration, run `npx supabase db push --remote=<ref> --dry-run`, show the user the result and wait for approval.
 - Chain hosted commands with `&&`, so a failure stops the rest.
 
@@ -51,9 +51,11 @@ Priorities, in order: correct figures, traceability, security, usefulness, appea
 - `src/lib/alerts.ts`: the wording of each alert rule. `src/lib/register.ts`: register filters and CSV cells.
 - `src/lib/limits.ts`: checks the alert limits form. Amounts stay text.
 - `src/lib/records.ts`: loaders for the pages. They take no role, because RLS decides what comes back.
+- `src/lib/ai/`: `facts.ts` turns `company_facts` into short statements with IDs, `check.ts` checks a report against them, `report.ts` holds the prompt, the one retry and the code-written summary, `question.ts` turns a question into register filters, `client.ts` is the only file that calls the service. Raise `promptVersion` when the prompt changes.
+- `start_ai_request` records and limits AI use. Call it before every request to the service. Reports are saved with the admin client, only after the check.
 - `src/components/`: shared UI. Use `ActionForm` for forms. `charts.tsx` draws plain SVG, and `records.tsx` holds the lists that several pages share.
 - `src/app/(portal)/`: the signed-in pages. `src/app/login/`: sign-in.
-- `supabase/migrations/`: 1 schema, guards and audit, 2 RLS and grants, 3 import and review queue, 4 balances and alerts, 5 views for the pages. `supabase/seed.sql` adds the demo marker, companies, accounts and demo profiles. Never edit one that is applied to the hosted project. Add a new one.
+- `supabase/migrations/`: 1 schema, guards and audit, 2 RLS and grants, 3 import and review queue, 4 balances and alerts, 5 views for the pages, 6 AI facts, register totals and the daily limit. `supabase/seed.sql` adds the demo marker, companies, accounts and demo profiles. Never edit one that is applied to the hosted project. Add a new one.
 - `tests/db/harness.ts`: test database, with `as(user, sql)` to query as a demo user. Use `createTemplate(prepare)` when each test needs a fresh database. `sample.ts` puts a marked record of every kind in both companies. Add new tables to it.
 - `fixtures/`: supplied emails, the extra batch and the expected results
 

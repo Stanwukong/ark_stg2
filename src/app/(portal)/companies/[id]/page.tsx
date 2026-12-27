@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BalanceChart } from "@/components/charts";
 import { accountName, AlertTable, CashFlowCard, PostingTable, TotalStats } from "@/components/records";
-import { Badge, Card, linkClass, Num, PageTitle, Stats, Table } from "@/components/ui";
+import { Badge, Card, linkClass, Num, PageTitle, secondaryButton, Stats, Table } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { day, moment, naira, number } from "@/lib/format";
 import { balanceHistory, getDashboard, isId, listMismatches } from "@/lib/records";
@@ -16,7 +16,8 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[id]
   const mismatches = totals.balance_mismatches > 0 ? await listMismatches(id) : [];
   return (
     <>
-      <PageTitle title={accounts[0].company} detail={accounts.map(accountName).join(", ")} />
+      <PageTitle title={accounts[0].company} detail={accounts.map(accountName).join(", ")}
+        action={<Link href={`/companies/${id}/insights`} className={secondaryButton}>AI insights</Link>} />
       <Card title={`Open alerts (${number(alerts.count)})`} action={<Link href={`/alerts?company=${id}`} className={linkClass}>See all alerts</Link>}>
         <AlertTable alerts={alerts.rows} empty="No open alerts." />
         {totals.postings_below_floor > 0 && (
