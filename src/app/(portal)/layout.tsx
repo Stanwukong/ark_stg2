@@ -3,7 +3,7 @@ import { requireRole, staff } from "@/lib/auth";
 import { label } from "@/lib/format";
 import { PortalShell } from "./shell";
 
-const everyone: [string, string][] = [["/", "Overview"]];
+const everyone: [string, string][] = [["/", "Overview"], ["/alerts", "Alerts"], ["/transactions", "Transactions"]];
 const staffOnly: [string, string][] = [["/imports", "Imports"], ["/review", "Review"]];
 const adminOnly: [string, string][] = [["/settings", "Alert limits"]];
 

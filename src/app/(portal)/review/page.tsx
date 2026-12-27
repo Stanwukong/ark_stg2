@@ -6,9 +6,9 @@ import { listHeld, outcomeLabel, type Held } from "@/lib/records";
 
 const Rows = (rows: Held[]) => rows.map((row) => (
   <tr key={row.email_id}>
-    <td><Link href={`/emails/${row.email_id}`} className={linkClass}>{row.reference ?? row.subject ?? "No subject"}</Link></td>
+    <td><Link href={`/emails/${row.email_id}`} className={linkClass}>{row.reference ?? row.subject ?? "No subject"}</Link>
+      <span className="block text-slate-600">{row.reviewed_at ? row.note : row.reason}</span></td>
     <td><Badge value={row.outcome} text={outcomeLabel[row.outcome]} /></td>
-    <td>{row.reviewed_at ? row.note : row.reason}</td>
     <td className="whitespace-nowrap">{moment(row.reviewed_at ?? row.sent_at)}</td>
   </tr>
 ));
@@ -20,10 +20,10 @@ export default async function ReviewPage() {
     <>
       <PageTitle title="Review" detail="These emails changed no balance, because something in them was missing, unclear or in conflict." />
       <Card title="Waiting for review">
-        <Table columns={["Email", "Problem", "Reason", "Sent"]} empty="Nothing is waiting for review.">{Rows(held.filter((row) => !row.reviewed_at))}</Table>
+        <Table columns={["Email and reason", "Problem", "Sent"]} empty="Nothing is waiting for review.">{Rows(held.filter((row) => !row.reviewed_at))}</Table>
       </Card>
       <Card title="Closed">
-        <Table columns={["Email", "Problem", "Note", "Closed"]} empty="No emails have been closed yet.">{Rows(held.filter((row) => row.reviewed_at))}</Table>
+        <Table columns={["Email and note", "Problem", "Closed"]} empty="No emails have been closed yet.">{Rows(held.filter((row) => row.reviewed_at))}</Table>
       </Card>
     </>
   );

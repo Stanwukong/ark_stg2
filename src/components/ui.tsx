@@ -55,6 +55,7 @@ const tones: Record<string, string> = {
   resolved: "bg-emerald-100 text-emerald-900", posted: "bg-emerald-100 text-emerald-900",
   conflicting_reference: "bg-red-100 text-red-900", unknown_sender_or_account: "bg-amber-100 text-amber-900",
   missing_or_invalid_amount: "bg-amber-100 text-amber-900", invalid_date: "bg-amber-100 text-amber-900",
+  below_floor: "bg-red-100 text-red-900",
   needs_review: "bg-amber-100 text-amber-900", failed: "bg-red-100 text-red-900",
 };
 
@@ -67,7 +68,7 @@ export function Badge({ value, text }: { value: string; text?: string }) {
   );
 }
 
-/** Columns starting with "#" hold numbers and align right. */
+/** Columns starting with "#" hold numbers and align right. Those starting with "~" are hidden on phones, and so must their cells be. */
 export function Table({ columns, children, empty }: { columns: string[]; children: ReactNode[]; empty: string }) {
   if (children.length === 0) return <p className="text-sm text-slate-600">{empty}</p>;
   return (
@@ -76,8 +77,8 @@ export function Table({ columns, children, empty }: { columns: string[]; childre
         <thead>
           <tr className="border-b border-slate-200 text-slate-600">
             {columns.map((column) => (
-              <th key={column} scope="col" className={`font-medium ${column.startsWith("#") ? "text-right" : ""}`}>
-                {column.replace("#", "")}
+              <th key={column} scope="col" className={`font-medium ${column.startsWith("#") ? "text-right" : ""} ${column.startsWith("~") ? "max-sm:hidden" : ""}`}>
+                {column.replace(/^[#~]/, "")}
               </th>
             ))}
           </tr>
@@ -142,3 +143,11 @@ export function Disclosure({ summary, children }: { summary: string; children: R
     </details>
   );
 }
+
+export const Details = ({ items }: { items: [name: string, value: ReactNode][] }) => (
+  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+    {items.map(([name, value]) => (
+      <div key={name} className="contents"><dt className="text-slate-600">{name}</dt><dd className="break-words">{value}</dd></div>
+    ))}
+  </dl>
+);

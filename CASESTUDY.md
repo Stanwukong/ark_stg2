@@ -1,6 +1,6 @@
 # Transaction monitoring: case study
 
-**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. All four demo accounts can sign in to it, and the application has been used against it from a local copy. It is not deployed to a public address yet. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built and pass their tests locally, but are not on the hosted database yet. Dashboards, alert pages and AI are not built yet. Decisions below marked "Planned" may change.
+**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. All four demo accounts can sign in to it, and the application has been used against it from a local copy. It is not deployed to a public address yet. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built, and the hosted database has them too. The dashboard, company pages, transaction register and alert pages are built and have been used in a browser with a local test database. They need one more migration, which is not on the hosted database yet. AI is not built yet. Decisions below marked "Planned" may change.
 
 ## The problem
 
@@ -45,7 +45,7 @@ Alerts are stored, because they carry notes and a status. They are recalculated 
 ### 5. One alert for each period below the floor
 In the supplied emails, Alpha's balance is below its floor after 40 transactions, in 22 separate periods. One alert per period keeps the list usable. Each alert holds its transactions, lowest balance, start and end.
 
-**Trade-off:** the alert count is lower than a simple count of transactions, so both numbers will be shown on the dashboard.
+**Trade-off:** the alert count is lower than a simple count of transactions, so the company page shows both numbers.
 
 ### 6. AI explains the figures and never produces them
 **Planned.** The model receives calculated facts and must name the ones it relies on. Code checks each reference and figure before anything is shown. If the check fails, the officer sees a plain summary written by code.
@@ -105,6 +105,18 @@ Recalculating updates the existing alert and does not make a second copy. If a l
 
 **Trade-off:** when two low periods merge into one, only one alert stays current. The other is cleared and keeps its notes.
 
+### 16. Pages show figures and never calculate them
+Totals for the whole portfolio, each company and each day are added up in the database, including the total of what a viewer is allowed to see. Amounts travel to the page as text, so none are rounded. Charts use rounded positions to draw, but every figure shown is the exact one.
+
+Estimated and bank-reported balances are always separate and labelled. The bank's figure shows its date, because it can be older than the estimate. The company page lists every transaction where the two disagree.
+
+**Trade-off:** each new total needs a small database migration.
+
+### 17. The exported file is safe to open
+The transaction list can be exported as CSV with the same filters and the same access rules as the page. Text that starts like a spreadsheet formula is quoted, because descriptions come from emails and could be written by anyone.
+
+**Trade-off:** such a description shows an extra quote mark in the spreadsheet.
+
 ## Assumptions
 
 - Opening balances are taken from Ark's README and are not verified.
@@ -146,6 +158,10 @@ On 27 December the same rules were checked on the hosted project with real sign-
 
 Later that day the mailbox file, the CSV and the second batch were imported through the application into the hosted project, in that order. They posted 182, 0 and 6 transactions, and nine emails were left waiting for review.
 
+The balance and alert migration was then applied to the hosted project, with those emails already in it. Every company figure read back from it matched the expected results after the second batch. It raised 30 alerts for Alpha and 6 for Horizon. Each viewer saw all of their own company's figures and alerts and none of the other's, and requests without a sign-in were refused. The alert limits page opened correctly in a browser. Saving a change there has been tested only on the local test database.
+
+The new screens were checked in a browser against a local test database that runs the real migrations behind a small stand-in for the Supabase service. Importing both mailbox files, acknowledging, adding a note, resolving, reopening, filtering, exporting and changing a limit all worked. A viewer saw one company, no action buttons and an export of their own 95 transactions. The pages did not overflow at phone width.
+
 ## Known limitations
 
 - The sender address is taken from the email file. The application cannot prove that an email really came from the bank, because the export has no signature results.
@@ -160,7 +176,7 @@ To be recorded during the build.
 ## Use of AI
 
 - **Claude, before the build:** analysed the brief and the emails, wrote the separate script and the extra test emails, and drafted the plan and this document.
-- **Claude Code, during the build:** checked the plan against the brief, recalculated the main expected results from the emails with a second script, proposed the data model, copied and adapted the stage one foundation, wrote the database schema, access rules, email import, review queue, balances and alert rules, and wrote their tests.
+- **Claude Code, during the build:** checked the plan against the brief, recalculated the main expected results from the emails with a second script, proposed the data model, copied and adapted the stage one foundation, wrote the database schema, access rules, email import, review queue, balances, alert rules and screens, and wrote their tests.
 - **The candidate:** to be recorded.
 
 ## Working hours

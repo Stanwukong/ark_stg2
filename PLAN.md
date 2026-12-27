@@ -1,4 +1,4 @@
-# Plan
+    # Plan
 
 **Goal:** a monitoring officer can import the bank emails, trust every figure, and trace any alert back to the email that caused it. A reviewer can check this in about ten minutes.
 
@@ -87,12 +87,12 @@ The other 18 emails: 11 duplicates (5 exact repeats, 3 bank resends, 3 staff for
 **Done when:** both formats match `supplied_dataset` in the expected results, and importing the CSV after the mbox adds no transactions.
 
 ### 3. Balances and alerts
-- [ ] Running balance per account, and a flag where a reported balance disagrees
-- [ ] Low liquidity: one alert for each continuous period below the floor, listing its postings, lowest balance and dates
-- [ ] Large outgoing: one alert for each debit above the threshold
-- [ ] Extra indicators with the rule shown on screen: failed debit attempts, several days of net outflow, and payments concentrated on one counterparty
-- [ ] Thresholds editable per company, audited, and applied straight away
-- [ ] Acknowledge, add notes and resolve. Recalculation keeps notes, never creates a second copy, and reopens a resolved alert if its facts change.
+- [x] Running balance per account, and a flag where a reported balance disagrees
+- [x] Low liquidity: one alert for each continuous period below the floor, listing its postings, lowest balance and dates
+- [x] Large outgoing: one alert for each debit above the threshold
+- [x] Extra indicators with the rule shown on screen: failed debit attempts, several days of net outflow, and payments concentrated on one counterparty
+- [x] Thresholds editable per company, audited, and applied straight away
+- [x] Acknowledge, add notes and resolve. Recalculation keeps notes, never creates a second copy, and reopens a resolved alert if its facts change.
 
 **Done when:** every company figure matches `supplied_dataset`, then `after_extra_batch` once the extra emails are imported.
 

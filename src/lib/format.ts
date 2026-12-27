@@ -21,3 +21,7 @@ export const label = (value: string) => {
   const words = value.replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
 };
+
+const sortableFormat = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeStyle: "short", timeZone: zone });
+/** "2026-12-24 09:30" in Nigerian time, for spreadsheets. */
+export const sortableTime = (value: string) => sortableFormat.format(new Date(value));

@@ -1,5 +1,7 @@
 import { z } from "zod";
+import type { AlertRule, AlertStatus } from "@/lib/alerts";
 import { read } from "@/lib/query";
+import { likePattern, type Filters } from "@/lib/register";
 import { createClient } from "@/lib/supabase/server";
 
 // Loaders for the pages. They take no user or role: RLS returns only what the reader may see.
@@ -76,4 +78,147 @@ export async function listLimits() {
   const db = await createClient();
   return read<Limits[]>(db.from("companies")
     .select("id, name, liquidity_floor::text, large_transfer_limit::text, net_outflow_days, concentration_limit_pct::text").order("name"));
+}
+
+// Amounts are read as text, because a JavaScript number cannot hold every amount exactly.
+
+export type Company = { id: string; name: string };
+export type Account = {
+  account_id: string; company_id: string; company: string; bank: string; suffix: string; opening_on: string; opening_balance: string;
+  transactions: number; inflow: string; outflow: string; net: string; estimated_balance: string; last_transaction_at: string | null;
+  lowest_balance: string | null; reported_balance: string | null; reported_at: string | null; liquidity_floor: string; below_floor: boolean;
+  company_open_alerts: number;
+};
+export type Totals = {
+  transactions: number; credits: number; debits: number; inflow: string; outflow: string; net: string; estimated_balance: string;
+  reported_balances: number; balance_mismatches: number; postings_below_floor: number;
+};
+export type Day = { day: string; inflow: string; outflow: string; net: string; transactions: number };
+export type Posting = {
+  id: string; company_id: string; company: string; account_id: string; bank: string; suffix: string; reference: string; type: "credit" | "debit";
+  amount: string; occurred_at: string; description: string | null; counterparty: string | null; category: string;
+  reported_balance: string | null; estimated_balance: string; balance_difference: string | null; below_floor: boolean; emails: number;
+};
+export type Alert = {
+  id: string; company_id: string; account_id: string | null; rule: AlertRule; email_id: string | null; starts_at: string; ends_at: string | null;
+  measured_value: string | null; threshold_value: string | null; status: AlertStatus; status_by: string | null; status_at: string;
+  resolution_note: string | null; counterparty: string | null; transactions: number; notes: number;
+};
+const accountColumns = `account_id, company_id, company, bank, suffix, opening_on, opening_balance::text, transactions, inflow::text, outflow::text, net::text,
+  estimated_balance::text, last_transaction_at, lowest_balance::text, reported_balance::text, reported_at, liquidity_floor::text, below_floor, company_open_alerts`;
+const postingColumns = `id, company_id, company, account_id, bank, suffix, reference, type, amount::text, occurred_at, description, counterparty, category,
+  reported_balance::text, estimated_balance::text, balance_difference::text, below_floor, emails`;
+const alertColumns = `id, company_id, account_id, rule, email_id, starts_at, ends_at, measured_value::text, threshold_value::text, status, status_by,
+  status_at, resolution_note, counterparty, transactions, notes`;
+
+export async function listCompanies() {
+  const db = await createClient();
+  return read<Company[]>(db.from("companies").select("id, name").order("name"));
+}
+
+/** Everything a dashboard shows, for one company or for all that the reader can see. */
+export async function getDashboard(companyId?: string) {
+  const db = await createClient();
+  const accounts = db.from("account_overview").select(accountColumns).order("company").order("bank").order("suffix");
+  const totals = db.from("position_totals").select(`transactions, credits, debits, inflow::text, outflow::text, net::text, estimated_balance::text,
+    reported_balances, balance_mismatches, postings_below_floor`);
+  const days = db.from("daily_totals").select("day, inflow::text, outflow::text, net::text, transactions").order("day", { ascending: false }).limit(60);
+  const [accountRows, totalRow, dayRows, recent, alerts] = await Promise.all([
+    read<Account[]>(companyId ? accounts.eq("company_id", companyId) : accounts),
+    read<Totals | null>((companyId ? totals.eq("company_id", companyId) : totals.is("company_id", null)).maybeSingle()),
+    read<Day[]>(companyId ? days.eq("company_id", companyId) : days.is("company_id", null)),
+    listPostings({ q: "", page: 1, company: companyId }, 10),
+    listAlerts({ status: "open", company: companyId }, 5),
+  ]);
+  return { accounts: accountRows, totals: totalRow, days: dayRows.reverse(), recent: recent.rows, alerts };
+}
+
+/** An account's estimated balance after each of its latest 1,000 transactions, oldest first. */
+export async function balanceHistory(accountId: string) {
+  const db = await createClient();
+  const rows = await read<{ reference: string; occurred_at: string; estimated_balance: string }[]>(
+    db.from("account_ledger").select("reference, occurred_at, estimated_balance::text").eq("account_id", accountId)
+      .order("position", { ascending: false }).limit(1000));
+  return rows.reverse();
+}
+
+/** Transactions where the bank's balance and ours differ. */
+export async function listMismatches(companyId: string) {
+  const db = await createClient();
+  return read<(Posting & { balance_difference: string })[]>(db.from("transaction_register").select(postingColumns)
+    .eq("company_id", companyId).neq("balance_difference", 0).order("occurred_at", { ascending: false }).order("reference").limit(20));
+}
+
+/** One page of the register, newest first. A page past the end becomes the last page. */
+export async function listPostings(filters: Filters, size: number) {
+  const db = await createClient();
+  const query = (columns: string, head: boolean) => {
+    let q = db.from("transaction_register").select(columns, { count: "exact", head });
+    if (filters.q) q = q.ilike("search_text", likePattern(filters.q));
+    if (filters.company) q = q.eq("company_id", filters.company);
+    if (filters.account) q = q.eq("account_id", filters.account);
+    if (filters.type) q = q.eq("type", filters.type);
+    if (filters.from) q = q.gte("day", filters.from);
+    if (filters.to) q = q.lte("day", filters.to);
+    return q;
+  };
+  const counted = await query("id", true);
+  if (counted.error || counted.count === null) throw new Error("Could not count transactions", { cause: counted.error });
+  const pages = Math.max(1, Math.ceil(counted.count / size));
+  const page = Math.min(filters.page, pages);
+  const rows = counted.count === 0 ? [] : await read<Posting[]>(query(postingColumns, false)
+    .order("occurred_at", { ascending: false }).order("reference", { ascending: false }).order("id")
+    .range((page - 1) * size, page * size - 1));
+  return { rows, count: counted.count, page, pages };
+}
+
+export async function getPosting(id: string) {
+  const db = await createClient();
+  const posting = await read<Posting | null>(db.from("transaction_register").select(postingColumns).eq("id", id).maybeSingle());
+  if (!posting) return null;
+  type Source = { email: { id: string; subject: string | null; sender: string | null; sent_at: string | null; message_id: string | null } };
+  type Conflict = { email_id: string; reason: string | null };
+  const [sources, conflicts, links] = await Promise.all([
+    read<Source[]>(db.from("transaction_emails").select("email:raw_emails(id, subject, sender, sent_at, message_id)").eq("transaction_id", id)),
+    // Held emails belong to no company, so RLS returns these to staff only.
+    read<Conflict[]>(db.from("extraction_outcomes").select("email_id, reason").eq("transaction_id", id).eq("outcome", "conflicting_reference")),
+    read<{ alert_id: string }[]>(db.from("alert_transactions").select("alert_id").eq("transaction_id", id)),
+  ]);
+  const alerts = links.length === 0 ? [] : await read<Alert[]>(db.from("alert_overview").select(alertColumns)
+    .in("id", links.map((link) => link.alert_id)).neq("status", "cleared").order("starts_at"));
+  const emails = sources.map((row) => row.email).sort((a, b) => (a.sent_at ?? "").localeCompare(b.sent_at ?? ""));
+  return { posting, emails, conflicts: [...new Map(conflicts.map((row) => [row.email_id, row])).values()], alerts };
+}
+
+export async function listAlerts(filters: { status?: AlertStatus; rule?: AlertRule; company?: string }, limit = 200) {
+  const db = await createClient();
+  let query = db.from("alert_overview").select(alertColumns, { count: "exact" });
+  if (filters.status) query = query.eq("status", filters.status);
+  if (filters.rule) query = query.eq("rule", filters.rule);
+  if (filters.company) query = query.eq("company_id", filters.company);
+  const { data, count, error } = await query.order("starts_at", { ascending: false }).order("id").limit(limit);
+  if (error) throw new Error(`Could not load alerts: ${error.message}`, { cause: error });
+  return { rows: data as unknown as Alert[], count: count ?? 0 };
+}
+
+export async function getAlert(id: string) {
+  const db = await createClient();
+  const alert = await read<Alert | null>(db.from("alert_overview").select(alertColumns).eq("id", id).maybeSingle());
+  if (!alert) return null;
+  const [company, postings, notes] = await Promise.all([
+    read<Company>(db.from("companies").select("id, name").eq("id", alert.company_id).single()),
+    read<Posting[]>(db.from("alert_postings").select(postingColumns).eq("alert_id", id).order("occurred_at").order("reference").limit(500)),
+    read<{ id: string; body: string; author_id: string; created_at: string }[]>(
+      db.from("alert_notes").select("id, body, author_id, created_at").eq("alert_id", id).order("created_at")),
+  ]);
+  // Viewers cannot read staff profiles, so they see notes without a name.
+  const people = [...new Set([alert.status_by, ...notes.map((note) => note.author_id)].filter((person) => person !== null))];
+  const names = people.length === 0 ? [] : await read<{ id: string; full_name: string }[]>(db.from("profiles").select("id, full_name").in("id", people));
+  const name = (person: string | null) => names.find((row) => row.id === person)?.full_name ?? null;
+  return { alert, company, postings, statusBy: name(alert.status_by), notes: notes.map((note) => ({ ...note, author: name(note.author_id) })) };
+}
+
+export async function listAccounts() {
+  const db = await createClient();
+  return read<Account[]>(db.from("account_overview").select(accountColumns).order("company").order("bank").order("suffix"));
 }

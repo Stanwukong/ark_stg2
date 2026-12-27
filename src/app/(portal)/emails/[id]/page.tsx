@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { closeReview } from "@/app/(portal)/imports/actions";
 import { ActionForm } from "@/components/action-form";
-import { Badge, Card, Disclosure, PageTitle, TextArea } from "@/components/ui";
+import { Badge, Card, Disclosure, linkClass, PageTitle, TextArea } from "@/components/ui";
 import { requireRole, staff } from "@/lib/auth";
 import { label, moment } from "@/lib/format";
 import { readable } from "@/lib/ingest/text";
@@ -21,13 +22,14 @@ export default async function EmailPage({ params }: PageProps<"/emails/[id]">) {
   const [latest] = results;
   // Importing an email again makes its latest result "duplicate", but it is still the source of its transaction.
   const isSource = results.some((result) => result.outcome === "posted" || result.outcome === "duplicate");
+  const transaction = results.find((result) => result.transaction_id)?.transaction_id;
   const details = [["From", email.sender], ["To", email.recipient], ["Sent", moment(email.sent_at)], ["Message ID", email.message_id]];
   return (
     <>
       <PageTitle title={email.subject ?? "No subject"}
         detail={latest && (
           <span className="flex flex-wrap items-center gap-2">
-            {isSource ? <Badge value="posted" text="Source of a posted transaction" /> : <><Badge value={latest.outcome} text={outcomeLabel[latest.outcome]} />{latest.reason}</>}
+            {isSource ? <><Badge value="posted" text="Source of a posted transaction" />{transaction && <Link href={`/transactions/${transaction}`} className={linkClass}>Open the transaction</Link>}</> : <><Badge value={latest.outcome} text={outcomeLabel[latest.outcome]} />{latest.reason}</>}
           </span>
         )} />
       <div className="grid items-start gap-x-6 lg:grid-cols-2">
