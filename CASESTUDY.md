@@ -1,6 +1,6 @@
 # Transaction monitoring: case study
 
-**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. The application is deployed at https://monitor.femiajanaku.com, where all four demo accounts can sign in. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built, and the hosted database has them too. The dashboard, company pages, transaction register and alert pages are built and on the public site. AI reports and the question box are built and tested locally, and the hosted database is ready for them. They have not been tried on the public site yet.
+**Status, 27 December 2026:** the foundation from stage one is in place. The database tables, access rules and company registry are on a hosted Supabase project. The application is deployed at https://monitor.femiajanaku.com, where all four demo accounts can sign in. The import and review queue have been used in a browser with the hosted database. Balances, alerts and the page for changing alert limits are built, and the hosted database has them too. The dashboard, company pages, transaction register and alert pages are built and on the public site. AI reports and the question box are on the public site too. The demo reset and the sample files are built and tested locally, and the hosted database is ready for them. The reset has not been run on the public site yet.
 
 ## The problem
 
@@ -79,7 +79,7 @@ Each company's records are protected by row-level security, so a mistake in a pa
 **Trade-off:** viewers cannot see who wrote a note, because staff profiles are hidden from them.
 
 ### 11. History cannot be edited
-Emails, import results, transactions, notes and the audit log can be added but not changed or deleted, even by the server's own key. Clearing them works only in a database marked as a demo, which the planned demo reset needs.
+Emails, import results, transactions, notes and the audit log can be added but not changed or deleted, even by the server's own key. Clearing them works only in a database marked as a demo, which the demo reset needs.
 
 **Trade-off:** a mistake can only be corrected by adding a new record.
 
@@ -137,6 +137,13 @@ The filters for category, amount and order were added to the transaction list fo
 The demo is open to anyone with the link, and each request costs money. All users together can make 20 report requests and 60 questions in 24 hours. The database counts them, so the limit cannot be avoided by calling the service directly. Only staff can request a report. Viewers can read reports and ask questions.
 
 **Trade-off:** one visitor can use up the limit for everyone. The rest of the application still works.
+
+### 21. A visitor can start again
+The import page of the demo offers the sample files and a reset. The reset clears all imported data and AI reports, and restores the original alert limits. It runs as one database transaction, so it cannot stop half way.
+
+Two separate switches protect real data. The application must be in demo mode, and the database itself must be marked as a demo. Only the server can call the reset, and only for an administrator or officer. The audit log then starts again with an entry for the person who did it. The count of AI requests is kept, or a reset would also remove the daily limit.
+
+**Trade-off:** the demo is shared, so one visitor's reset clears what another is looking at. The page says so and asks for confirmation.
 
 ## Assumptions
 
@@ -197,6 +204,10 @@ The AI tests give the check an invented reference, a wrong figure, a rounded amo
 Real requests to Claude were made on 27 December with the test data. The reports for both companies passed the check. Eleven different questions were tried. Suitable ones became the right filters. A question about a balance and an instruction to resolve all alerts were declined. In a browser, using a local test database, a report was written, marked out of date after a limit changed, and replaced by the summary written by code when the AI key did not work.
 
 The AI migration was then applied to the hosted project. The facts and filtered totals for each company matched the expected results, each viewer got only their own company's facts, and requests without a sign-in were refused.
+
+The new version was then checked on the public site. Reports for both companies were written by AI and passed the check first time, in 23 and 18 seconds. A question about fuel gave the right filters and total, and an instruction to resolve all alerts was declined. The application was moved from Washington to Dublin, close to its database. Pages took about 1.3 to 2.9 seconds before the move and 0.5 to 1.1 seconds after it.
+
+The reset is tested by filling every table, changing the limits, resetting, and comparing the whole database with a new one. The supplied emails then give the expected results again. In a browser with a local test database, a new visitor's path worked from sign-in to an alert, using only what the pages show.
 
 ## Known limitations
 

@@ -23,7 +23,7 @@ export default async function ImportPage({ params }: PageProps<"/imports/[id]">)
   return (
     <>
       <PageTitle title={batch.file_name} detail={`Imported ${moment(batch.created_at)}. ${number(total)} emails read.`}
-        action={<Link href="/review" className={linkClass}>Open the review queue</Link>} />
+        action={<span className="flex flex-wrap gap-4"><Link href="/alerts" className={linkClass}>See alerts</Link><Link href="/review" className={linkClass}>Open the review queue</Link></span>} />
       <Stats items={outcomes.filter((outcome) => outcome === "posted" || count(outcome) > 0)
         .map((outcome) => ({ label: outcomeLabel[outcome], value: number(count(outcome)), detail: meaning[outcome] }))} />
       <Card title="Emails that did not add a transaction">

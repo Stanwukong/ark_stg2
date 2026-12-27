@@ -118,9 +118,9 @@ The other 18 emails: 11 duplicates (5 exact repeats, 3 bank resends, 3 staff for
 **Done when:** tests reject an invented reference, a wrong figure and another company's reference, and the instruction hidden in HB093 changes nothing.
 
 ### 6. Reviewer experience
-- [ ] One-click demo sign-in for each role
-- [ ] "Reset demo data", which restores the state before any import
-- [ ] Sample files downloadable from the import page
+- [x] One-click demo sign-in for each role
+- [x] "Reset demo data", which restores the state before any import
+- [x] Sample files downloadable from the import page
 
 **Done when:** a new visitor can sign in, import and reach an alert without instructions.
 
