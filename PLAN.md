@@ -130,7 +130,7 @@ The other 18 emails: 11 duplicates (5 exact repeats, 3 bank resends, 3 staff for
 - [x] Search for hardcoded totals and exposed keys
 
 ### 8. Submit
-- [ ] `README.md` covers architecture, ingestion and validation, calculations and risk rules, AI and its safeguards, limitations, and production and scaling
+- [x] `README.md` covers architecture, ingestion and validation, calculations and risk rules, AI and its safeguards, limitations, and production and scaling
 - [ ] `CASESTUDY.md` finished and edited by the candidate
 - [ ] Video under five minutes: import and review queue, dashboard, one alert traced to its email, AI report and its checks, extra import updating the figures
 - [ ] Repository access for Ark
